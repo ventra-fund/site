@@ -13,6 +13,7 @@ import PillLink from "@/components/page/PillLink.astro";
 import { productPages, type ProductPage } from "@/data/product-pages";
 import { faqGroup } from "@/data/faqs";
 import { dayList, isoProgram, shortDays } from "@/data/iso-program";
+import { GATED } from "@/lib/gated";
 import { BadgePercent, CalendarCheck, CalendarSync, ChartNoAxesCombined, ShieldCheck, Timer } from "@lucide/astro";
 
 export function getStaticPaths() {
@@ -48,7 +49,7 @@ const others = productPages.filter((p) => p.slug !== page.slug);
   <Section title="How you get paid" tone="muted">
     <FeatureTiles
       items={[
-        { icon: BadgePercent, title: `Up to ${isoProgram.maxPoints} points`, text: "Built into the merchant's total cost, which they see in dollars before signing." },
+        { icon: BadgePercent, title: "Your points", text: `You set them, built into the merchant's total cost, which they see in dollars before signing. Max points: ${GATED}` },
         { icon: CalendarCheck, title: `Paid ${shortDays(isoProgram.commissionDays)}`, text: `Commission runs every ${dayList(isoProgram.commissionDays)}.` },
         { icon: ShieldCheck, title: "Your merchant stays yours", text: "Funded or declined, we never contact your merchant on our own. The only call they get is the verification call, made in your name." },
       ]}

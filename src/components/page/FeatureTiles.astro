@@ -1,7 +1,9 @@
 ---
 // Icon, title and a line of text per item, as hover-lit cards in a row of up to three (or four with
-// `columns={4}`). An item without `text` is a figure we don't publish: VerifyFirmLink stands in.
+// `columns={4}`). An item without `text` is a figure we don't publish: VerifyFirmLink stands in. A
+// `text` may also carry GATED markers (src/lib/gated.ts).
 import GlareCard from "@/components/GlareCard.astro";
+import GatedText from "@/components/GatedText.astro";
 import VerifyFirmLink from "@/components/VerifyFirmLink.astro";
 
 interface Props {
@@ -18,7 +20,7 @@ const { items, columns = 3 } = Astro.props;
       <GlareCard class="flex w-full flex-col border border-border bg-card p-8">
         <Icon class="size-7 text-foreground" stroke-width={1.5} aria-hidden="true" />
         <h3 class="mt-10 text-xl font-medium tracking-[-0.02em]">{title}</h3>
-        {text === undefined ? <VerifyFirmLink class="mt-2 self-start text-base" /> : <p class="mt-2 text-base text-muted-foreground">{text}</p>}
+        {text === undefined ? <VerifyFirmLink class="mt-2 self-start text-base" /> : <p class="mt-2 text-base text-muted-foreground"><GatedText text={text} /></p>}
       </GlareCard>
     </li>
   ))}

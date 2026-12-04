@@ -21,10 +21,15 @@ import CtaBand from "@/components/page/CtaBand.astro";
 import GlareCard from "@/components/GlareCard.astro";
 import ContactReveal from "@/components/ContactReveal.astro";
 import type { Faq } from "@/data/faqs";
-import { bonusPointsText, dayList, isoProgram, volumeBonus } from "@/data/iso-program";
+import { dayList, isoProgram } from "@/data/iso-program";
+import { GATED } from "@/lib/gated";
 
-const { maxPoints, renewAtPercent, commissionDays, bonusAtDollars, unsignedProtectionDays } = isoProgram;
-const bonusAtFull = `$${bonusAtDollars.toLocaleString("en-US")}`;
+// Every clause is public, but its figures aren't (Nick, 2026-12-04): the points cap, the volume bonus,
+// payout thresholds, clawback windows, and the protection, notice, dispute and cure periods show as
+// "Verify firm via email to see" (GATED). The agreed values are in iso-program.ts, in comments beside
+// a gated table cell, or in git history (e9f8fac, the 2026-12-04 merge to main). Public on purpose:
+// payout days, the renewal threshold, what a point is, and the worked example in 2.2.
+const { renewAtPercent, commissionDays } = isoProgram;
 
 /** Bump both, and add a row to `versions`, on every change to the terms. */
 const version = "1.0";
@@ -44,7 +49,7 @@ const commitments = [
   { text: "Every merchant you submit stays yours, funded or declined, with no time limit.", clause: "1.1" },
   { text: "We never market to your merchants or contact them on our own. The verification call is made in your name.", clause: "1.3" },
   { text: "You earn the same commission on every renewal, with no time limit.", clause: "2.1" },
-  { text: `You add up to ${maxPoints} points on any deal, and we confirm your commission in writing before funding.`, clause: "3.1" },
+  { text: "You set your points on any deal, and we confirm your commission in writing before funding.", clause: "3.1" },
   { text: "A confirmed commission is never reduced afterward.", clause: "3.3" },
   { text: "Commissions are reversed only for the specific events listed on this page.", clause: "4.1" },
   { text: "We never ACH-debit your account to recover a commission.", clause: "4.5" },
@@ -91,7 +96,7 @@ const parts: Part[] = [
       },
       { n: "1.4", title: "Your file stays with us", body: ["We never shop your file to other funders, and it never leaves our team."] },
       // Open decision in the draft: the outside advice did not settle this one.
-      { n: "1.5", title: "Another ISO submits the same merchant", body: ["A later submission by another ISO does not move protection away from you, except under 1.7 before you sign. Protection moves only if the merchant signs a broker-of-record letter naming another ISO. We will e-mail you a copy within 2 business days of receiving it."] },
+      { n: "1.5", title: "Another ISO submits the same merchant", body: [`A later submission by another ISO does not move protection away from you, except under 1.7 before you sign. Protection moves only if the merchant signs a broker-of-record letter naming another ISO. We will e-mail you a copy within ${GATED} of receiving it.`] },
       { n: "1.6", title: "A merchant changes brokers", body: ["A broker-of-record change affects only fundings after the change. It never reduces commission you earned before it."] },
       // Nick, 2026-12-04: ISOs may submit before onboarding, but an unsigned submission is theirs for
       // 30 days only, and exclusivity ends if another broker submits the merchant. The last sentence
@@ -100,7 +105,7 @@ const parts: Part[] = [
       {
         n: "1.7",
         title: "Deals you send before signing",
-        body: [`Before you sign our ISO agreement, a merchant you submit is protected to you for ${unsignedProtectionDays} days from your complete submission. That protection ends early if another broker submits the same merchant. If you sign while it is still running, the merchant is protected to you under 1.1 from then on.`],
+        body: [`Before you sign our ISO agreement, a merchant you submit is protected to you for ${GATED} from your complete submission. That protection ends early if another broker submits the same merchant. If you sign while it is still running, the merchant is protected to you under 1.1 from then on.`],
       },
     ],
   },
@@ -118,15 +123,15 @@ const parts: Part[] = [
     id: "commission",
     title: "Commission",
     clauses: [
-      { n: "3.1", title: `Up to ${maxPoints} points`, body: [`You choose the points on each funding, up to ${maxPoints}, on any deal we approve, plus the volume bonus in 3.7. Buy rates and pricing are shared privately with each approval, not published here.`] },
+      { n: "3.1", title: "Your points", body: [`You choose the points on each funding, on any deal we approve, up to a maximum of ${GATED}, plus the volume bonus in 3.7. Buy rates and pricing are shared privately with each approval, not published here.`] },
       { n: "3.2", title: "Written confirmation before funding", body: ["Before each deal funds, we e-mail you the paper grade, factor rate, and your commission in points and in dollars. That e-mail is your commission record."] },
-      { n: "3.3", title: "No retroactive cuts", body: ["A confirmed commission is never reduced, except through a clawback under section 4. Changes to our general commission schedule take effect after 10 days' e-mail notice and apply only to submissions made after that date."] },
+      { n: "3.3", title: "No retroactive cuts", body: [`A confirmed commission is never reduced, except through a clawback under section 4. Changes to our general commission schedule take effect after e-mail notice of ${GATED} and apply only to submissions made after that date.`] },
       // To confirm: taken from the earlier Ventra draft. The table assumes Monday and Wednesday payouts.
       {
         n: "3.4",
         title: "When commission is paid",
         body: [
-          `Commission is payable once the merchant makes 3 Clear Payments (daily remittance) or 1 Clear Payment (weekly remittance). A Clear Payment is a scheduled payment collected in full and not returned, reversed, stopped or rejected. We pay by ACH every ${dayList(commissionDays)}:`,
+          `Commission is payable once the merchant makes the required number of Clear Payments: ${GATED}. A Clear Payment is a scheduled payment collected in full and not returned, reversed, stopped or rejected. We pay by ACH every ${dayList(commissionDays)}:`,
           {
             table: {
               head: ["Payout threshold reached by", "Paid on"],
@@ -139,13 +144,13 @@ const parts: Part[] = [
           "If a payment day is a bank holiday, we pay the next business day. If the merchant defaults before reaching the threshold, no commission is owed on that funding.",
         ],
       },
-      { n: "3.5", title: "Statements", body: ["Each payout comes with a statement listing every commission paid, pending, or under clawback. You have 30 days after a payment to dispute its calculation."] },
+      { n: "3.5", title: "Statements", body: [`Each payout comes with a statement listing every commission paid, pending, or under clawback. You can dispute a payment's calculation for ${GATED} after it.`] },
       { n: "3.6", title: "No volume minimum", body: ["Your agreement has no volume minimum. Sending us fewer deals never reduces your commission or your protection."] },
       {
         n: "3.7",
         title: "Volume bonus",
         body: [
-          `The funding that takes your total funded volume to ${bonusAtFull} earns ${bonusPointsText} on top of its commission. The bonus is paid once, with that funding's commission, and shown in its written confirmation (3.2).`,
+          `The funding that takes your total funded volume past the bonus threshold earns bonus points on top of its commission: ${GATED}. The bonus is paid once, with that funding's commission, and shown in its written confirmation (3.2).`,
           "Funded volume is the total your commission is paid on, across every funding credited to you, so a renewal counts only its net new funds.",
         ],
       },
@@ -166,11 +171,13 @@ const parts: Part[] = [
               head: ["Event", "Window"],
               rows: [
                 // To confirm: "whichever ends first".
-                ["Merchant defaults on a standard funding", "Within 30 days of funding, or before 20% of the Purchased Amount is collected, whichever ends first"],
+                // Gated (see the top of the file). As agreed: "Within 30 days of funding, or before 20% of
+                // the Purchased Amount is collected, whichever ends first".
+                ["Merchant defaults on a standard funding", GATED],
                 // Reverse Consolidations (RCs) are coming but not advertised yet (Nick, 2026-12-04).
                 // Restore this row, "four events" above and the RC clause in the FAQ's clawback answer
-                // when they are:
-                // ["Merchant defaults on a Reverse Consolidation", "Within 60 days of funding"],
+                // when they are, with the window gated like the row above ("Within 60 days of funding"):
+                // ["Merchant defaults on a Reverse Consolidation", GATED],
                 ["The ISO or its staff submitted documents they knew were false or altered", "Any time"],
                 ["The ISO caused the default, for example by stacking the merchant or steering it to debt settlement", "Any time"],
               ],
@@ -180,7 +187,7 @@ const parts: Part[] = [
       },
       { n: "4.2", title: "What counts as a default", body: ["A default is a default as defined in the merchant's Ventra agreement. A payment adjustment, restructuring, or reconciliation we agree to with the merchant is not a default and does not trigger a clawback."] },
       { n: "4.3", title: "Written notice", body: ["Before recovering anything, we send you written notice that names the deal, the event, the provision relied on, the amount, and the supporting records."] },
-      { n: "4.4", title: "10 business days to dispute", body: ["You may dispute the notice within 10 business days. We recover nothing while a timely dispute is open, and we answer it in writing."] },
+      { n: "4.4", title: "Time to dispute", body: [`You may dispute the notice within ${GATED}. We recover nothing while a timely dispute is open, and we answer it in writing.`] },
       { n: "4.5", title: "How we recover", body: ["We recover only by offset against your future commissions or by a repayment plan you agree to. We never ACH-debit your account, and our ISO agreement contains no debit authorization."] },
     ],
   },
@@ -189,7 +196,7 @@ const parts: Part[] = [
     title: "Termination",
     clauses: [
       { n: "5.1", title: "What survives", body: ["If either party ends the agreement without cause, you keep every earned commission, your protection on every merchant you submitted (section 1), and your renewal commissions on merchants you originated (section 2)."] },
-      { n: "5.2", title: "Termination for cause", body: ["Ventra may end the agreement immediately for cause, which means only: fraud or knowingly false submissions; stacking a Ventra merchant; charging merchants undisclosed fees; or a material breach not cured within 15 days of written notice. After termination for cause, commissions already paid stay paid, except as section 4 allows. Unpaid and future commissions on the affected merchants end."] },
+      { n: "5.2", title: "Termination for cause", body: [`Ventra may end the agreement immediately for cause, which means only: fraud or knowingly false submissions; stacking a Ventra merchant; charging merchants undisclosed fees; or a material breach not cured within ${GATED} of written notice. After termination for cause, commissions already paid stay paid, except as section 4 allows. Unpaid and future commissions on the affected merchants end.`] },
     ],
   },
   {
@@ -232,10 +239,10 @@ const parts: Part[] = [
 
 const faqs: Faq[] = [
   { q: "Can Ventra go around me to fund a merchant I submitted?", a: ["No. Every merchant you submit stays yours, funded or declined, with no time limit. If we fund a protected merchant through anyone else, we still owe you the commission."] },
-  { q: "Are deals I send before signing protected?", a: [`For ${unsignedProtectionDays} days from your complete submission, unless another broker submits the same merchant in that time. Sign our ISO agreement while the ${unsignedProtectionDays} days are running and the merchant stays yours with no time limit, like any other.`] },
+  { q: "Are deals I send before signing protected?", a: [`Yes, for a limited time from your complete submission (${GATED}), unless another broker submits the same merchant in that time. Sign our ISO agreement while that time is running and the merchant stays yours with no time limit, like any other.`] },
   { q: "Will Ventra contact my merchant?", a: ["Never to market to them, and never on our own. Before funding, the only call is the verification call, made in your name. After funding, we contact the merchant only to service and collect that funding."] },
   { q: "Do I get paid on renewals?", a: ["Yes. Every renewal of a merchant you originated is credited to you at the same commission as the first funding, on net new funds, with no time limit."] },
-  { q: "What is the maximum commission?", a: [`Up to ${maxPoints} points (${maxPoints}% of the funded amount), plus ${volumeBonus}. The exact points are confirmed by e-mail before each deal funds.`] },
+  { q: "What is the maximum commission?", a: [`The maximum points and the volume bonus: ${GATED}. Each point is 1% of the funded amount, and the exact points are confirmed by e-mail before each deal funds.`] },
   { q: "Does Ventra publish its buy rates?", a: ["No. Buy rates and pricing are shared privately with each approval."] },
   { q: "Can Ventra lower a commission after confirming it?", a: ["No. A confirmed commission is never reduced, except for a clawback event listed in section 4."] },
   // With RCs (see 4.1): "Only for the four events in section 4.1: an early default inside the stated

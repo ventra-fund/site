@@ -1,6 +1,9 @@
 ---
 // Paragraphs, bullet lists and simple tables, in the order given: the body of a clause on a
-// terms-style page (/our-assurances). A table's first column reads as each row's label.
+// terms-style page (/our-assurances). A table's first column reads as each row's label. Any string
+// may carry GATED markers (src/lib/gated.ts).
+import GatedText from "@/components/GatedText.astro";
+
 export interface Table {
   head: string[];
   rows: string[][];
@@ -18,9 +21,9 @@ const { blocks, class: className } = Astro.props;
 <div class:list={["flex max-w-3xl flex-col gap-4 text-base text-muted-foreground", className]}>
   {blocks.map((block) =>
     typeof block === "string" ? (
-      <p>{block}</p>
+      <p><GatedText text={block} /></p>
     ) : "list" in block ? (
-      <ul class="flex list-disc flex-col gap-2 pl-5">{block.list.map((li) => <li>{li}</li>)}</ul>
+      <ul class="flex list-disc flex-col gap-2 pl-5">{block.list.map((li) => <li><GatedText text={li} /></li>)}</ul>
     ) : (
       <div class="overflow-x-auto border border-border">
         <table class="w-full border-collapse text-left text-sm">
@@ -32,8 +35,8 @@ const { blocks, class: className } = Astro.props;
               <tr class="border-t border-border">
                 {row.map((cell, i) =>
                   i === 0
-                    ? <th scope="row" class="p-4 align-top font-medium text-foreground">{cell}</th>
-                    : <td class="p-4 align-top">{cell}</td>
+                    ? <th scope="row" class="p-4 align-top font-medium text-foreground"><GatedText text={cell} /></th>
+                    : <td class="p-4 align-top"><GatedText text={cell} /></td>
                 )}
               </tr>
             ))}

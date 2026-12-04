@@ -1,6 +1,6 @@
 ---
 import LegalPage from '@/components/LegalPage.astro';
-import { isoProgram } from '@/data/iso-program';
+import { GATED } from '@/lib/gated';
 import type { LegalSection, Overview } from '@/components/legal-overview';
 import Handshake from '@lucide/astro/icons/handshake';
 import FolderLock from '@lucide/astro/icons/folder-lock';
@@ -37,7 +37,7 @@ const overview: Overview = {
         { icon: ClipboardList, label: 'Accurate files', detail: 'Applications and documents are true, complete and unaltered.' },
         { icon: ShieldCheck, label: "Your merchant's authorization", detail: 'For every submission and every credit check.' },
         { icon: Scale, label: 'The laws that apply to you', detail: 'Broker registration, disclosure, telemarketing, email and privacy laws.' },
-        { icon: Lock, label: 'Pricing stays private', detail: 'Buy rates and factor rates we share are for your firm only.' },
+        { icon: Lock, label: 'Pricing stays private', detail: 'Buy rates, factor rates and commission terms we share are for your firm only.' },
       ],
     },
     {
@@ -69,9 +69,9 @@ const sections: LegalSection[] = [
   {
     heading: 'Your ISO agreement',
     body: [
-      `Using the website or sending the onboarding form does not make you a Ventra ISO. You become one once we accept your onboarding documents and we both sign our ISO Sales Agent Agreement. You may submit deals before then; when one is approved, you complete onboarding. Until you sign, a merchant you submit is protected to you for ${isoProgram.unsignedProtectionDays} days only, and that ends early if another broker submits the same merchant.`,
+      `Using the website or sending the onboarding form does not make you a Ventra ISO. You become one once we accept your onboarding documents and we both sign our ISO Sales Agent Agreement. You may submit deals before then; when one is approved, you complete onboarding. Until you sign, a merchant you submit is protected to you for a limited time only (${GATED}), and that ends early if another broker submits the same merchant.`,
       {
-        text: 'Every ISO agreement includes our ISO Contractual Commitments Schedule, which covers merchant protection, renewals, commission, clawbacks and termination. We publish it in full. If these Terms and your signed agreement disagree, your agreement controls.',
+        text: 'Every ISO agreement includes our ISO Contractual Commitments Schedule, which covers merchant protection, renewals, commission, clawbacks and termination. We publish every clause; its figures show once you verify your firm. If these Terms and your signed agreement disagree, your agreement controls.',
         link: { label: 'Read our ISO Contractual Obligations', href: '/our-assurances' },
       },
       'You are an independent business. Nothing in these Terms makes you our employee, agent or partner, and you may not present yourself as Ventra Fund.',
@@ -96,7 +96,7 @@ const sections: LegalSection[] = [
   {
     heading: 'Confidential pricing',
     body: [
-      'Buy rates, factor rates and other pricing we share with you privately are confidential. Use them only to place deals with us, and do not publish them or share them outside your firm. You may always show a merchant the terms of its own offer.',
+      'Buy rates, factor rates, commission terms and other pricing we share with you privately, including what you see once you verify your firm, are confidential. Use them only to place deals with us, and do not publish them or share them outside your firm. You may always show a merchant the terms of its own offer.',
     ],
   },
   {

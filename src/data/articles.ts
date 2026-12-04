@@ -6,7 +6,8 @@
 // commission days, renewal threshold, points cap) come from iso-program.ts and product figures from
 // funding-products.ts, so an article can't drift from the rest of the site.
 import { fundingProducts, minimumRequirements, productSlug } from "@/data/funding-products";
-import { dayList, isoProgram, underwriterAvailability, volumeBonus } from "@/data/iso-program";
+import { dayList, isoProgram, underwriterAvailability } from "@/data/iso-program";
+import { GATED } from "@/lib/gated";
 
 export type ArticleCategory = "Submitting Deals" | "Underwriting";
 
@@ -36,7 +37,7 @@ export const articleCategories: ArticleCategory[] = ["Submitting Deals", "Underw
 
 // ---- figures the articles quote ----
 
-const { commissionDays, renewAtPercent, maxPoints, submission, stips, dealSteps } = isoProgram;
+const { commissionDays, renewAtPercent, submission, stips, dealSteps } = isoProgram;
 
 const consolidation = fundingProducts.find((p) => productSlug(p) === "consolidations");
 if (!consolidation) throw new Error("articles.ts: no Consolidations product in funding-products.ts");
@@ -52,7 +53,8 @@ const dollars = (n: number) => `$${n.toLocaleString("en-US")}`;
 // Worked examples (illustrative, not quoted pricing): points on a $50,000 advance, and the
 // paid-in threshold on a $60,000 total repayment.
 const exampleFunded = 50_000;
-const examplePoints = Math.min(10, maxPoints);
+// Illustrative only, and kept low: the points cap isn't published (VerifyFirmLink).
+const examplePoints = 5;
 const exampleRepayment = 60_000;
 
 export const articles: Article[] = [
@@ -189,10 +191,10 @@ export const articles: Article[] = [
     body: [
       { type: "p", text: "Your commission comes from the points you add to a deal. Here's how the pieces fit." },
       { type: "h2", text: "Points" },
-      { type: "p", text: `You can add up to ${maxPoints} points on any deal. Each point earns you 1% of the funded amount, and it's built into the merchant's total cost.` },
+      { type: "p", text: "You set your points on every deal, up to our maximum, which you can see once you <a href=\"/partner\">verify your firm by email</a>. Each point earns you 1% of the funded amount, and it's built into the merchant's total cost." },
       { type: "p", text: `Say you add ${examplePoints} points to a ${dollars(exampleFunded)} advance. Your commission is ${dollars((exampleFunded * examplePoints) / 100)}, and the merchant sees the full cost, points included, in dollars before signing.` },
       { type: "h2", text: "When you get paid" },
-      { type: "p", text: `Commission runs every ${dayList(commissionDays)} on funded deals. There's no volume minimum to work with us, and you earn ${volumeBonus}.` },
+      { type: "p", text: `Commission runs every ${dayList(commissionDays)} on funded deals. There's no volume minimum to work with us, and you earn a volume bonus as you grow.` },
       { type: "p", text: "Renewals pay too: every renewal on your merchant is credited to you at the same commission. See <a href=\"/resources/renewals\">how renewals work</a>." },
       { type: "h2", text: "Explaining the cost to your merchant" },
       { type: "p", text: "Merchants who understand what they're paying come back for a renewal; merchants who feel surprised don't. Walk your merchant through three numbers before they sign:" },
@@ -204,9 +206,9 @@ export const articles: Article[] = [
       { type: "p", text: "Points are part of the merchant's rate, so they're part of that total. Price the deal so it still works for the business: a merchant who can carry the payment is one who renews." },
     ],
     faq: [
-      { q: "Is there a cap on points?", a: `Yes: up to ${maxPoints} points on a deal.` },
+      { q: "Is there a cap on points?", a: `Yes: ${GATED}` },
       { q: "When is commission paid?", a: `Commission runs every ${dayList(commissionDays)} on funded deals.` },
-      { q: "Is there a minimum volume to work with you?", a: `No. There's no volume minimum, and you earn ${volumeBonus}.` },
+      { q: "Is there a minimum volume to work with you?", a: `No. There's no volume minimum, and you earn a volume bonus as you grow: ${GATED}` },
     ],
   },
 ];

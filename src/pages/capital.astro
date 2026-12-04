@@ -5,7 +5,6 @@ import GlareCard from "@/components/GlareCard.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
 import VerifyFirmLink from "@/components/VerifyFirmLink.astro";
 import { fundingProducts, minimumRequirements, productSlug, type FundingProduct } from "@/data/funding-products";
-import { isoProgram } from "@/data/iso-program";
 
 const minimums = [
   { label: "Credit score", value: minimumRequirements.creditScore },
@@ -31,7 +30,7 @@ const tableRows: { label: string; value?: (p: FundingProduct) => string }[] = [
     <div class="mx-auto w-[calc(100%-2rem)] max-w-6xl md:w-[calc(100%-8rem)]">
     <div class="flex flex-col gap-3">
       <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.02] tracking-[-0.04em] text-balance">Products you can submit</h1>
-      <p class="max-w-2xl text-lg text-muted-foreground">Every product we fund, side by side, so you can match each merchant to the right one. You can add up to {isoProgram.maxPoints} points on any of them.</p>
+      <p class="max-w-2xl text-lg text-muted-foreground">Every product we fund, side by side, so you can match each merchant to the right one. You set your own points on any of them.</p>
     </div>
 
     <div class="hidden sm:block mt-16 overflow-x-auto">

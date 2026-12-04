@@ -23,7 +23,8 @@ const everyTier = (value: string) => tiers.map(() => value);
 export const sheet: { term: string; gated?: true; values?: string[] }[] = [
   { term: "Max advance", gated: true },
   { term: "Factor rate", gated: true },
-  { term: "Commission", values: everyTier(`Up to ${isoProgram.maxPoints} points`) },
+  // The points cap isn't published either (Nick, 2026-12-04).
+  { term: "Max points", gated: true },
   // Not "Term": an advance has no fixed term, only an estimate of how long remittances run.
   { term: "Estimated length", gated: true },
   // Minimums, per Nick (2026-12-03).

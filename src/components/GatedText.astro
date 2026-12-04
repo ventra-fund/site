@@ -1,0 +1,16 @@
+---
+// A string with GATED markers (src/lib/gated.ts), rendered with VerifyFirmLink in place of each one.
+// Text without a marker renders as is.
+import VerifyFirmLink from "@/components/VerifyFirmLink.astro";
+import { gatedParts } from "@/lib/gated";
+
+interface Props {
+  text: string;
+}
+
+const parts = gatedParts(Astro.props.text);
+---
+
+{parts.map((part, i) => (
+  <>{part}{i < parts.length - 1 && <VerifyFirmLink class="align-middle" />}</>
+))}

@@ -5,6 +5,7 @@ import ChevronDown from "@lucide/astro/icons/chevron-down";
 import type { Faq } from "@/data/faqs";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/accordion";
 import ProsCons from "./ProsCons.astro";
+import GatedText from "@/components/GatedText.astro";
 
 interface Props {
   items: Faq[];
@@ -21,7 +22,7 @@ const { items } = Astro.props;
         <ChevronDown slot="icon" class="size-5 transition-transform group-aria-expanded/accordion-trigger:rotate-180" aria-hidden="true" />
       </AccordionTrigger>
       <AccordionContent class="flex max-w-3xl flex-col gap-4 pb-6 text-base text-muted-foreground [&_p:not(:last-child)]:mb-0">
-        {faq.a.map((p) => <p>{p}</p>)}
+        {faq.a.map((p) => <p><GatedText text={p} /></p>)}
         {faq.list && <ul class="list-disc pl-5">{faq.list.map((li) => <li>{li}</li>)}</ul>}
         {faq.pros && faq.cons && <ProsCons pros={faq.pros} cons={faq.cons} />}
       </AccordionContent>

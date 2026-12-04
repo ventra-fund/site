@@ -14,6 +14,7 @@ import { faqGroups } from "@/data/faqs";
 import { partnerPrograms } from "@/data/partner-programs";
 import { sheet, TBD, tiers, underwritingRequirements } from "@/data/guidelines";
 import { isoProgram } from "@/data/iso-program";
+import { withoutGated } from "@/lib/gated";
 
 interface Entry { title: string; href: string; section: string; text: string }
 
@@ -29,7 +30,7 @@ const entries: Entry[] = [
       ...isoProgram.onboardingDocs.map((d) => `${d.name}: ${d.shows}`),
     ].join(". "),
   },
-  { title: "Compare products", href: "/capital", section: "Pages", text: "Every product you can submit, side by side: amounts, terms and minimums." },
+  { title: "Compare products", href: "/capital", section: "Pages", text: "Every product you can submit, side by side: time to fund, repayment and minimums." },
   {
     title: "Deal guidelines",
     href: "/guidelines",
@@ -45,7 +46,7 @@ const entries: Entry[] = [
   ...industries.map((i) => ({ title: `${i.name} deals`, href: `/who-we-fund/${i.slug}`, section: "What we fund", text: `${i.intro} ${i.uses.join(", ")}` })),
   ...partnerPrograms.map((p) => ({ title: p.name, href: `/partners/${p.slug}`, section: "Partners", text: p.intro })),
   ...articles.map((a) => ({ title: a.title, href: `/resources/${a.slug}`, section: a.category, text: a.excerpt })),
-  ...faqGroups.flatMap((g) => g.items.map((f) => ({ title: f.q, href: `/why-us/faq#${g.id}`, section: "FAQ", text: [...f.a, ...(f.list ?? [])].join(" ") }))),
+  ...faqGroups.flatMap((g) => g.items.map((f) => ({ title: f.q, href: `/why-us/faq#${g.id}`, section: "FAQ", text: withoutGated([...f.a, ...(f.list ?? [])].join(" ")) }))),
 ];
 // Site map links not already covered above (About, Why Us, …).
 const seen = new Set(entries.map((e) => e.href));

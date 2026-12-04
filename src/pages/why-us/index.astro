@@ -29,7 +29,7 @@ import { CalendarCheck, MessageSquareText, RefreshCw, Timer } from "@lucide/astr
       items={[
         { icon: MessageSquareText, title: "Every decline explained", text: "The reason comes with the decision. If we got something wrong, push back and we'll take another look." },
         { icon: Timer, title: "Decisions in a day", text: "Automated pre-approval checks on industry and position stack, then a person underwrites the file." },
-        { icon: CalendarCheck, title: `Commission ${shortDays(isoProgram.commissionDays)}`, text: `Commission runs every ${dayList(isoProgram.commissionDays)}, with up to ${isoProgram.maxPoints} points on every deal.` },
+        { icon: CalendarCheck, title: `Commission ${shortDays(isoProgram.commissionDays)}`, text: `Commission runs every ${dayList(isoProgram.commissionDays)}, and you set your own points on every deal.` },
         { icon: RefreshCw, title: "Renewals credited to you", text: `Merchants can renew at ${isoProgram.renewAtPercent}% paid in, at the same commission as the first funding.` },
       ]}
     />

@@ -1,5 +1,9 @@
 // The ISO program's terms, in one place: the home page, the Why us pages, the FAQ and the footer all
 // read them from here, so a change shows up everywhere at once.
+//
+// Not published (Nick, 2026-12-04): the points cap, the volume bonus (threshold and points) and the
+// unsigned-submission protection period. They're kept here for when verified firms can see them; no
+// public page renders them, and VerifyFirmLink / GATED (src/lib/gated.ts) stand in.
 
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 export type Day = (typeof DAYS)[number];
@@ -40,7 +44,7 @@ export const isoProgram = {
   /** Days a merchant stays protected to an ISO that hasn't signed the ISO agreement yet, ending early
    * if another broker submits the same merchant (/our-assurances 1.7; Nick, 2026-12-04). */
   unsignedProtectionDays: 30,
-  /** Most points an ISO can add to a deal; /our-assurances states it as a contractual term. */
+  /** Most points an ISO can add to a deal (/our-assurances 3.1). Not published. */
   maxPoints: 14,
   /** The statuses an ISO sees a deal move through. */
   dealSteps: ["Received", "Approved", "Contract sent", "Signed", "Funded"],
