@@ -43,6 +43,17 @@
 				"limit": 12,
 				"period": 60
 			}
+		},
+		// Deleting a partner account (/api/partner/account/delete), which checks the password each
+		// time. A person needs one, plus a retry or two after a typo; this stops a stolen session
+		// being used to guess the password.
+		{
+			"name": "ACCOUNT_RATE_LIMIT",
+			"namespace_id": "1007",
+			"simple": {
+				"limit": 5,
+				"period": 60
+			}
 		}
 	],
 	// Stored copies of statements uploaded with past applications (src/lib/server/documents.ts),
@@ -112,7 +123,8 @@
 		"ratelimits": [
 			{ "name": "FORM_RATE_LIMIT", "namespace_id": "2001", "simple": { "limit": 2, "period": 60 } },
 			{ "name": "SIGN_RATE_LIMIT", "namespace_id": "2005", "simple": { "limit": 10, "period": 60 } },
-			{ "name": "CONTACT_RATE_LIMIT", "namespace_id": "2006", "simple": { "limit": 12, "period": 60 } }
+			{ "name": "CONTACT_RATE_LIMIT", "namespace_id": "2006", "simple": { "limit": 12, "period": 60 } },
+			{ "name": "ACCOUNT_RATE_LIMIT", "namespace_id": "2007", "simple": { "limit": 5, "period": 60 } }
 		],
 		"r2_buckets": [
 			{ "binding": "DOCUMENTS", "bucket_name": "ventra-fund-documents-preview" },

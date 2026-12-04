@@ -28,7 +28,7 @@ const authenticatorLabel = `${AUTHENTICATOR_ISSUER}: ${user.email}`;
 const first = needsPassword ? "password" : needsAuthenticator ? "authenticator" : "phone";
 ---
 
-<PortalFrame title="Set up your account" heading="Set up your account">
+<PortalFrame title="Account Setup" heading="Account setup">
   <div data-setup data-email={user.email} class="flex flex-col gap-8">
     {needsPassword && (
       <section data-step="password" hidden={first !== "password"} class="flex flex-col gap-5">

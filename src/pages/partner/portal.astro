@@ -2,11 +2,13 @@
 // The ISO portal's home, v1: where sign-in and account setup end. For now it only shows the
 // account (with a way back to the optional setup steps) and says where deals go until the portal
 // takes them. Signed-in partners only (src/middleware.ts); one without a password yet is sent to
-// finish setup first.
+// finish setup first. Delete account asks for the password, then the page says the account is gone.
 import PortalFrame from "@/components/partner/PortalFrame.astro";
 import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog";
 import { userHasPassword } from "@/lib/server/auth";
-import { formatUsPhone } from "@/lib/partner-account";
+import { formatUsPhone, PASSWORD_MAX_LENGTH } from "@/lib/partner-account";
 
 export const prerender = false;
 
@@ -23,28 +25,123 @@ const unfinished = !user.twoFactorEnabled || !user.phone;
 ---
 
 <PortalFrame title="Partner portal" heading={user.name ? `Welcome, ${user.name}` : "Welcome"}>
-  <p class="text-muted-foreground">Your ISO account is set up. Submitting deals here is on its way. Until then, send deals to your relationship manager.</p>
+  <div data-portal class="flex flex-col gap-8">
+    <p class="text-muted-foreground">Your ISO account is set up. Submitting deals here is on its way. Until then, send deals to your relationship manager.</p>
 
-  <dl class="flex flex-col divide-y divide-border border-y border-border text-sm">
-    {rows.map((r) => (
-      <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
-        <dt class="text-muted-foreground">{r.label}</dt>
-        <dd class="font-medium break-all">{r.value}</dd>
-      </div>
-    ))}
-  </dl>
+    <dl class="flex flex-col divide-y divide-border border-y border-border text-sm">
+      {rows.map((r) => (
+        <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
+          <dt class="text-muted-foreground">{r.label}</dt>
+          <dd class="font-medium break-all">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
 
-  <div class="flex flex-wrap gap-3">
-    {unfinished && <Button as="a" href="/partner/setup" size="lg">Finish setting up</Button>}
-    <Button variant="outline" size="lg" data-sign-out>Sign out</Button>
+    <div class="flex flex-wrap gap-3">
+      {unfinished && <Button as="a" href="/partner/setup" size="lg">Finish setting up</Button>}
+      <Button variant="outline" size="lg" data-sign-out>Sign out</Button>
+    </div>
+
+    {/* Set apart from Sign out and quieter, and it only opens the confirmation. */}
+    <Dialog data-delete-dialog>
+      <Button variant="link" data-slot="dialog-trigger" class="h-auto p-0 text-sm text-destructive">Delete account</Button>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle class="text-lg">Delete your account?</DialogTitle>
+          <DialogDescription>This permanently deletes your ISO account and everything saved with it. You can't undo it. Enter your password to confirm.</DialogDescription>
+        </DialogHeader>
+        <form data-delete-form novalidate class="flex flex-col gap-5">
+          {/* For password managers, which fill the password saved against this username. */}
+          <input type="email" name="username" value={user.email} autocomplete="username" readonly hidden />
+          <label class="flex flex-col gap-1.5 text-sm font-medium">
+            Password
+            <Input name="password" type="password" required maxlength={PASSWORD_MAX_LENGTH} autocomplete="current-password" />
+          </label>
+          <p data-error hidden role="alert" class="text-sm text-destructive"></p>
+          <DialogFooter class="flex-wrap">
+            <Button type="button" variant="outline" data-slot="dialog-close">Cancel</Button>
+            <Button type="submit" variant="destructive">Delete account</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   </div>
+
+  {/* In place of the above once the account is deleted; the heading changes too. */}
+  <p data-deleted hidden class="text-muted-foreground">
+    Your ISO account has been deleted. To work with us again, <a href="/partner" class="underline hover:text-foreground">onboard again</a>.
+  </p>
 </PortalFrame>
 
 <script>
   import { partnerAuthClient } from "@/lib/partner-auth-client";
+  import { clearInvalid, markServerIssues, setupValidation, showMessage, validateForm, type FieldIssue } from "@/lib/form";
 
   document.querySelector("[data-sign-out]")?.addEventListener("click", async () => {
     await partnerAuthClient.signOut();
     location.assign("/partner/login");
   });
+
+  // Delete account. The dialog moves its content to <body> when it opens, so the form is looked up
+  // in the document, not inside the dialog.
+  const dialog = document.querySelector<HTMLElement>("[data-delete-dialog]");
+  const deleteForm = document.querySelector<HTMLFormElement>("[data-delete-form]");
+  if (dialog && deleteForm) {
+    const errorEl = deleteForm.querySelector<HTMLElement>("[data-error]")!;
+    const submit = deleteForm.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    const field = deleteForm.querySelector<HTMLInputElement>('input[name="password"]')!;
+    setupValidation(deleteForm);
+
+    // Cancelled: start clean next time.
+    dialog.addEventListener("dialog:change", (e) => {
+      if ((e as CustomEvent<{ open: boolean }>).detail.open) return;
+      deleteForm.reset();
+      errorEl.hidden = true;
+      clearInvalid(field);
+    });
+
+    deleteForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorEl.hidden = true;
+      if (!validateForm(deleteForm, errorEl)) return showMessage(errorEl, "Enter your password.");
+
+      submit.disabled = true;
+      let res: Response | undefined;
+      try {
+        res = await fetch("/api/partner/account/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: field.value }),
+        });
+      } catch {
+        // Shown below.
+      }
+      submit.disabled = false;
+
+      if (res?.ok) {
+        // The session is gone with the account. Swap the page to say so; focus would otherwise
+        // return to the trigger, which is hidden with the rest.
+        dialog.dispatchEvent(new CustomEvent("dialog:set", { detail: { open: false } }));
+        document.querySelector<HTMLElement>("[data-portal]")!.hidden = true;
+        document.querySelector<HTMLElement>("[data-deleted]")!.hidden = false;
+        const heading = document.querySelector<HTMLElement>("main h1")!;
+        heading.textContent = "Account deleted";
+        heading.tabIndex = -1;
+        heading.classList.add("outline-none");
+        heading.focus();
+        return;
+      }
+
+      const data = ((await res?.json().catch(() => ({}))) ?? {}) as { error?: string; fields?: FieldIssue[] };
+      if (data.error === "invalid_body" && data.fields?.length) return markServerIssues(deleteForm, data.fields, errorEl);
+      showMessage(
+        errorEl,
+        data.error === "invalid_password" ? "That password isn't right."
+        : data.error === "too_many_requests" ? "Too many attempts. Wait a minute and try again."
+        : res?.status === 401 ? "You've been signed out. Sign in again to delete your account."
+        : "Couldn't delete your account. Try again.",
+      );
+      field.focus();
+    });
+  }
 </script>

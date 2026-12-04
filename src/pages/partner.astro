@@ -16,6 +16,8 @@ const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
 const LINKEDIN_PATTERN = "(https?:\\/\\/)?([\\w\\-]+\\.)*[Ll]inked[Ii]n\\.com\\/\\S+";
 ---
 <Layout title="Onboard">
+    {/* The loading screen's light (src/lib/affiliation-glow.ts), behind the whole page. */}
+    <canvas data-affiliation-glow aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 size-full"></canvas>
     <main class="w-full min-h-screen px-4 pt-30 pb-20">
         <div class="mx-auto flex max-w-md flex-col gap-8">
             <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.02] tracking-[-0.04em]">Onboard</h1>
@@ -81,6 +83,7 @@ const LINKEDIN_PATTERN = "(https?:\\/\\/)?([\\w\\-]+\\.)*[Ll]inked[Ii]n\\.com\\/
 <script>
     import { gateOnFirstInteraction } from '@/lib/turnstile';
     import { setupValidation, showMessage, submitJson, validateForm } from '@/lib/form';
+    import { affiliationGlow } from '@/lib/affiliation-glow';
 
     // One screen per outcome /api/partner returns; `review` covers anything not confirmed.
     const RESULTS: Record<string, { title: string; text: (email: string) => string; linkedin?: boolean }> = {
@@ -106,6 +109,8 @@ const LINKEDIN_PATTERN = "(https?:\\/\\/)?([\\w\\-]+\\.)*[Ll]inked[Ii]n\\.com\\/
         const resultTitle = successEl.querySelector<HTMLElement>('[data-result-title]')!;
         const resultText = successEl.querySelector<HTMLElement>('[data-result-text]')!;
         const linkedinForm = successEl.querySelector<HTMLFormElement>('[data-linkedin-form]')!;
+        // Circles the screen while the firm is researched; settles, green, in the centre if it's confirmed.
+        const glow = affiliationGlow(document.querySelector<HTMLCanvasElement>('[data-affiliation-glow]')!);
         // What the broker submitted, repeated with the LinkedIn follow-up.
         let submitted = { firstName: '', email: '' };
 
@@ -134,14 +139,18 @@ const LINKEDIN_PATTERN = "(https?:\\/\\/)?([\\w\\-]+\\.)*[Ll]inked[Ii]n\\.com\\/
                     form.hidden = true;
                     loadingEl.hidden = false;
                     loadingTitle.focus();
+                    glow.start();
                 },
                 onFailure: () => {
+                    glow.stop();
                     loadingEl.hidden = true;
                     form.hidden = false;
                     form.querySelector<HTMLInputElement>('input[name="email"]')?.focus();
                 },
                 onSuccess: (res) => {
                     loadingEl.hidden = true;
+                    if (res.outcome === 'confirmed') glow.confirm();
+                    else glow.stop();
                     const result = RESULTS[String(res.outcome)] ?? RESULTS.review;
                     resultTitle.textContent = result.title;
                     resultText.textContent = result.text(email);

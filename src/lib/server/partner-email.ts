@@ -50,6 +50,23 @@ export function phoneNoticeEmail(opts: { name: string; email: string; phone: str
   };
 }
 
+/** To the team inbox: a partner deleted their ISO account from the portal. */
+export function accountDeletedNoticeEmail(opts: { name: string; email: string; phone: string | null }): Email {
+  const { name, email, phone } = opts;
+  const who = name || email;
+  const note = 'They deleted their ISO account from the portal. Their sign-in details are gone; onboarding again would send them a new account link.';
+  return {
+    subject: `ISO account deleted: ${who}`,
+    html: paragraphs([
+      `<strong>Name:</strong> ${escapeHtml(name)}`,
+      `<strong>Email:</strong> ${escapeHtml(email)}`,
+      ...(phone ? [`<strong>Best number to call:</strong> ${escapeHtml(phone)}`] : []),
+      escapeHtml(note),
+    ]),
+    text: [`Name: ${name}`, `Email: ${email}`, ...(phone ? [`Best number to call: ${phone}`] : []), '', note].join('\n'),
+  };
+}
+
 /** To the team inbox: the LinkedIn link a broker added after onboarding with a personal email. */
 export function linkedinNoticeEmail(opts: { firstName: string; email: string; linkedin: string }): Email {
   const { firstName, email, linkedin } = opts;

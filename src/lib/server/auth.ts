@@ -31,8 +31,9 @@ import { createPasswordHasher } from './password-hash';
 // Partners (ISOs, /partner/*): an account starts from the link /api/partner emails once a broker's
 // firm is confirmed (sendAccountLink, the magicLink plugin). The link signs them in once, and they
 // set a password (/partner/setup); from then on they sign in with it at /partner/login, plus an
-// authenticator code if they turned one on (the twoFactor plugin). Admin addresses never become
-// partners, so admin sign-in stays code-only.
+// authenticator code if they turned one on (the twoFactor plugin). They can delete their account
+// from /partner/portal (/api/partner/account/delete). Admin addresses never become partners, so
+// admin sign-in stays code-only.
 
 const TAG = 'auth';
 
@@ -53,6 +54,13 @@ export const AUTH_PATHS = new Set([
 ]);
 
 const MAGIC_LINK_VERIFY = '/magic-link/verify';
+
+// Every host the Worker answers on: production, the Workers previews (<branch>-site.ventrafund.workers.dev)
+// and local `pnpm preview` (whatever port it lands on). Better Auth works out its own URL per
+// request from the Host header, refusing any host not listed here. A fixed BETTER_AUTH_URL can't
+// serve all of them, and with none at all Better Auth only knows its URL inside its HTTP handler:
+// a direct `auth.api` call (sendAccountLink below) then had no URL and threw "Invalid URL string".
+const AUTH_HOSTS = ['ventrafund.com', 'www.ventrafund.com', '*.ventrafund.workers.dev', 'localhost:*', '127.0.0.1:*'];
 
 /** How long an account link works, in hours (said in the email too). */
 const ACCOUNT_LINK_HOURS = 48;
@@ -102,9 +110,9 @@ function createAuth(database: NonNullable<BetterAuthOptions['database']>, secret
     appName: 'Ventra Fund',
     database,
     secret,
-    // Unset, Better Auth takes the origin from the request, which is fine locally. Set it in
-    // production so cookies and the origin check are pinned to the real host.
-    baseURL: BETTER_AUTH_URL,
+    // Resolved per request against AUTH_HOSTS; the allowed hosts are also the trusted origins for
+    // the CSRF check. BETTER_AUTH_URL, when set, only answers for a host outside the list.
+    baseURL: { allowedHosts: AUTH_HOSTS, ...(BETTER_AUTH_URL ? { fallback: BETTER_AUTH_URL } : {}) },
     session: {
       expiresIn: 60 * 60 * 24, // a day
       updateAge: 60 * 60, // slid forward at most hourly
@@ -115,6 +123,10 @@ function createAuth(database: NonNullable<BetterAuthOptions['database']>, secret
         // /api/partner/account/phone, never by the user-update endpoint.
         phone: { type: 'string', required: false, input: false },
       },
+      // Partners delete their own account from the portal. The endpoint is server-only (not in
+      // AUTH_PATHS) and reached through /api/partner/account/delete, which always sends the
+      // password: without one, deleteUser would go ahead on a fresh session alone.
+      deleteUser: { enabled: true },
     },
     // Partners only (admins have no password). There's no sign-up form: accounts come from the
     // account link, and the first password is set through /api/partner/account/password.
