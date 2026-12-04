@@ -39,13 +39,20 @@ const tone = (i: number) => {
   // with them. The loop starts when half the strip is on screen and stops once it's off screen, so it
   // always comes back from the start. With reduced motion the strip is drawn once, finished, and holds.
   // Without JS there's no light, and the CSS shows the arrows finished.
-  const HOLD_MS = 1000; // the light resting on the last step (Funded), SOLID_MS of it turning solid
+  const HOLD_MS = 1000; // the light resting on the last step (Funded), DENSE_MS of it turning densely grainy
   const DARK_MS = 300; // nothing lit, after the fade and before the next run
   const FADE_IN_MS = 350;
   const STRENGTH = 0.3; // peak opacity of the light before grain, as on the cards
   const EDGE = 0.85; // peak opacity of the lit border, as on the cards
   const LANDED = 0.6; // opacity of the light once it has settled on the last step (Funded)
-  const SOLID_MS = 500; // after landing, the last step's light turning to solid green
+  const DENSE_MS = 500; // after landing, the last step's sparse grain filling in to dense green grain
+  const DENSE_SPREAD = 0.12; // how much lighter or darker than the green each cell of the dense grain gets
+  const DENSE_FLOOR = 0.55; // opacity of the dense grain's lightest cells (its darkest are fully lit)
+  // The dense grain shimmers: each cell eases from dark to light green and back, taking between these
+  // many seconds for the round trip (its own pace, so neighbours drift in and out of step).
+  const SHIMMER_FAST_S = 1.5;
+  const SHIMMER_SLOW_S = 3;
+  const TAU = 2 * Math.PI;
   const MAX_STEPS = 8; // boxes the shader knows about
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -60,7 +67,8 @@ const tone = (i: number) => {
   // Both shade along the flow, from --glow-from / --glow-edge-from at the start of the first box to
   // --glow-to / --glow-edge-to at the end of the last. As the head settles on the last step, that whole
   // box fills in full --glow-to at LANDED strength, and its border lights fully. Once it has landed,
-  // the grain gives way to solid --glow-to over SOLID_MS.
+  // the sparse grain fills in over DENSE_MS to a denser one, each cell easing between a touch lighter
+  // and fainter and a touch darker and fuller than --glow-to.
   const FRAGMENT = `
     #ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
@@ -79,7 +87,8 @@ const tone = (i: number) => {
     uniform float u_end;             // where it ends, along the axis
     uniform float u_level;           // fade, 0..1
     uniform float u_arrive;          // the head settling on the last step, 0..1
-    uniform float u_solid;           // the last step's light turning solid after landing, 0..1
+    uniform float u_dense;           // the last step's grain filling in after landing, 0..1
+    uniform float u_time;            // seconds since the head landed on the last step, for the shimmer
     uniform vec3 u_color_from;       // the light, at the start of the flow and at its end
     uniform vec3 u_color_to;
     uniform vec3 u_edge_from;        // the lit border, likewise
@@ -96,7 +105,7 @@ const tone = (i: number) => {
       float inside = 0.0;
       float border = 0.0;
       float landed = 0.0;
-      float solid = 0.0;
+      float dense = 0.0;
       for (int i = 0; i < ${MAX_STEPS}; i++) {
         if (i >= u_count) break;
         vec4 b = u_boxes[i];
@@ -106,7 +115,7 @@ const tone = (i: number) => {
           border = 1.0 - step(1.0, e);
           if (i == u_count - 1) {
             landed = u_arrive;
-            solid = u_solid;
+            dense = u_dense;
           }
         }
       }
@@ -131,11 +140,19 @@ const tone = (i: number) => {
       float strength = mix(${STRENGTH.toFixed(2)}, ${LANDED.toFixed(2)}, landed);
       float edgeStrength = mix(${EDGE.toFixed(2)}, 1.0, landed);
 
-      // Grain is fixed to the strip, one cell per CSS px, as on the cards.
+      // Grain is fixed to the strip, one cell per CSS px, as on the cards. Sparse, the grain varies each
+      // cell's opacity widely; dense, every cell is at least DENSE_FLOOR lit and shimmers. Each cell
+      // eases (a cosine, slowing at either end) between lighter and fainter, and darker and fuller, at
+      // its own pace, starting from its sparse grain, the cells that were strongest there darkest and
+      // fullest, so the one fills into the other.
       float grain = hash(floor(px));
-      float fill = mix(strength * light * (0.3 + 1.4 * grain), light, solid);
+      float pace = mix(${(TAU / SHIMMER_SLOW_S).toFixed(3)}, ${(TAU / SHIMMER_FAST_S).toFixed(3)}, hash(floor(px) + 71.0));
+      float dark = 0.5 - 0.5 * cos(grain * 3.14159 + pace * u_time);
+      float sparse = strength * light * (0.3 + 1.4 * grain);
+      float fill = mix(sparse, light * mix(${DENSE_FLOOR.toFixed(2)}, 1.0, dark), dense);
       float a = min(mix(fill, edgeStrength * light, border), 1.0);
-      gl_FragColor = vec4(mix(color, edge, border) * a, a);
+      float tint = 1.0 + ${DENSE_SPREAD.toFixed(2)} * (1.0 - 2.0 * dark) * dense;
+      gl_FragColor = vec4(mix(color * tint, edge, border) * a, a);
     }
   `;
 
@@ -150,9 +167,9 @@ const tone = (i: number) => {
     return [r / 255, g / 255, b / 255];
   };
 
-  // The light, on a canvas over the boxes' backgrounds. draw(at, level, solid): `at` is the head's
-  // position in steps (0 = first box's centre, 1 = the second's, ...), `level` the fade, `solid` how far
-  // the last box has turned solid. Redraws itself on resize.
+  // The light, on a canvas over the boxes' backgrounds. draw(at, level, dense, time): `at` is the head's
+  // position in steps (0 = first box's centre, 1 = the second's, ...), `level` the fade, `dense` how far
+  // the last box's grain has filled in, `time` seconds since it landed. Redraws itself on resize.
   const mountLight = (stage: HTMLElement, list: HTMLElement, steps: HTMLElement[]) => {
     const canvas = document.createElement("canvas");
     canvas.className = "deal-flow-light";
@@ -192,7 +209,8 @@ const tone = (i: number) => {
     const uEnd = u("u_end");
     const uLevel = u("u_level");
     const uArrive = u("u_arrive");
-    const uSolid = u("u_solid");
+    const uDense = u("u_dense");
+    const uTime = u("u_time");
     const stageStyle = getComputedStyle(stage);
     const colorUniform = (uniform: string, property: string) =>
       gl.uniform3f(u(uniform), ...toRgb(stageStyle.getPropertyValue(property)));
@@ -204,7 +222,7 @@ const tone = (i: number) => {
     let dpr = 1;
     let lost = false;
     let centres: [number, number][] = [];
-    let state = { at: 0, level: 0, solid: 0 };
+    let state = { at: 0, level: 0, dense: 0, time: 0 };
 
     // Box geometry, in CSS px from the stage's top-left: where the head goes, and how far the light reaches.
     const measure = () => {
@@ -249,7 +267,8 @@ const tone = (i: number) => {
       // The last step fills in over the second half of the head's approach, done as it lands.
       const arrive = Math.min(Math.max((at - (last - 0.5)) / 0.5, 0), 1);
       gl.uniform1f(uArrive, last ? arrive * arrive * (3 - 2 * arrive) : 1);
-      gl.uniform1f(uSolid, state.solid);
+      gl.uniform1f(uDense, state.dense);
+      gl.uniform1f(uTime, state.time);
       gl.uniform1f(uLevel, state.level);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uDpr, dpr);
@@ -273,8 +292,8 @@ const tone = (i: number) => {
     stage.prepend(canvas);
 
     return {
-      draw(at: number, level: number, solid: number) {
-        state = { at, level, solid };
+      draw(at: number, level: number, dense: number, time = 0) {
+        state = { at, level, dense, time };
         render();
       },
     };
@@ -307,8 +326,9 @@ const tone = (i: number) => {
       const playing = t < lit;
       setPlay(playing);
       const level = playing ? Math.min(1, t / FADE_IN_MS) : Math.max(0, 1 - (t - lit) / reset);
-      const solid = Math.min(1, Math.max(0, (t - last * beat) / SOLID_MS));
-      light?.draw(Math.min(t, lit) / beat, level, solid * solid * (3 - 2 * solid));
+      const landedMs = Math.max(0, t - last * beat);
+      const dense = Math.min(1, landedMs / DENSE_MS);
+      light?.draw(Math.min(t, lit) / beat, level, dense * dense * (3 - 2 * dense), landedMs / 1000);
       frame = requestAnimationFrame(tick);
     };
     // Reduced motion: the finished strip, held.

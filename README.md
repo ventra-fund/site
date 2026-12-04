@@ -32,6 +32,13 @@ pnpm migrate:remote
 ```
 Locally, `pnpm migrate:local` before `pnpm build && pnpm preview`. Under `pnpm dev` there are no bindings, so the admin pages have no data.
 
+### ISO portal (partner accounts)
+A broker whose firm the onboarding form confirms (`/api/partner`) is emailed a one-time account link (48 hours) to `/partner/create-account/`, which signs them in only once they press Continue, so mail scanners that open links can't spend it. `/partner/setup` then asks for a password (required), an authenticator app (optional, listed as "Ventra Fund: <email>", with backup codes) and the best number to call (optional, also emailed to the team inbox). After that they sign in at `/partner/login` and land on `/partner/portal`. All of it is Better Auth in `src/lib/server/auth.ts` (magicLink, emailAndPassword, twoFactor), sharing `AUTH_DB` with admin sign-in; `src/middleware.ts` guards the portal pages and `/api/partner/account/*`. Schema in `migrations/0002_partner_accounts.sql`.
+
+- An account link only works while the account has no password (the twoFactor plugin only checks password sign-in, so a link would otherwise get around an authenticator app), and never for an `ADMIN_EMAILS` address: admin sign-in stays code-only.
+- Passwords are hashed with peppered PBKDF2 (`src/lib/server/password-hash.ts`), not Better Auth's scrypt, which needs several times the Workers Free plan's 10 ms of CPU. The pepper comes from `BETTER_AUTH_SECRET`: rotating it invalidates every password and authenticator.
+- There is no self-service password reset yet: a partner who forgets theirs contacts the team.
+
 ### Decisions and e-signatures
 An application's admin page (`/admin/drop-offs/<id>`) has a **Decision** section: approve or decline, with a reason written in the rich-text editor (required to decline, sanitized like the contact form's message). Approving emails the applicant a personal signing link (`/sign/<token>`, 14 days, `SIGNING_LINK_TTL_DAYS` in `src/lib/signing-config.ts`); approving again, resending or declining revokes the earlier link. Once signed, the decision is final. Logic in `src/lib/server/signing.ts`, schema in `migrations-drafts/0003_application_signing.sql`.
 

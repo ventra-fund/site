@@ -1,21 +1,156 @@
 ---
-// Placeholder until the partner portal exists: there are no partner accounts yet, so this page
-// points partners at their relationship manager instead of showing a sign-in form that can't work.
-import PageShell from "@/components/page/PageShell.astro";
-import PageHero from "@/components/page/PageHero.astro";
-import Section from "@/components/page/Section.astro";
-import PillLink from "@/components/page/PillLink.astro";
+// Partner sign-in: email and password (behind Turnstile, checked in /api/auth), then a 6-digit
+// code if the partner turned on an authenticator app, or one of their backup codes instead.
+// Accounts are created from the onboarding email's link (/partner/create-account), never here.
+import PortalFrame from "@/components/partner/PortalFrame.astro";
+import Turnstile from "@/components/Turnstile.astro";
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+import { getPartnerSession } from "@/lib/server/auth";
+
+export const prerender = false;
+
+Astro.response.headers.set("Cache-Control", "no-store");
+
+if (await getPartnerSession(Astro.request.headers)) return Astro.redirect("/partner/portal");
 ---
 
-<PageShell title="Partner login">
-  <PageHero title="Partner portal">
-    <p>Our online partner portal is on its way. Until it launches, send deals to your relationship manager, who will update you at every step and answer commission questions.</p>
-  </PageHero>
+<PortalFrame title="Partner login" heading="Sign in">
+  <form data-password-form novalidate class="flex flex-col gap-5">
+    <label class="flex flex-col gap-1.5 text-sm font-medium">
+      Email
+      <Input name="email" type="email" required maxlength="254" autocomplete="username" />
+    </label>
+    <label class="flex flex-col gap-1.5 text-sm font-medium">
+      Password
+      <Input name="password" type="password" required maxlength="128" autocomplete="current-password" />
+    </label>
 
-  <Section tone="muted">
-    <div class="flex flex-wrap gap-3">
-      <PillLink href="/contact">Contact us</PillLink>
-      <PillLink href="/partner" variant="outline">Onboard now</PillLink>
-    </div>
-  </Section>
-</PageShell>
+    <Turnstile action="partner-sign-in" size="flexible" class="block" />
+
+    <Button type="submit" size="lg" class="self-start" data-sign-in data-label="Sign in" disabled>Checking security…</Button>
+  </form>
+
+  {/* After a correct password, for accounts with an authenticator app. */}
+  <form data-code-form hidden novalidate class="flex flex-col gap-5">
+    <label class="flex flex-col gap-1.5 text-sm font-medium">
+      <span data-code-label>Code from your authenticator app</span>
+      <Input name="code" type="text" required autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" />
+    </label>
+    <Button type="submit" size="lg" class="self-start">Verify</Button>
+    <button type="button" data-toggle-backup class="self-start text-sm text-primary hover:underline">Use a backup code instead</button>
+  </form>
+
+  <p data-auth-error hidden role="alert" class="text-sm text-destructive"></p>
+
+  <div class="flex flex-col gap-2 text-sm text-muted-foreground">
+    <p>Forgot your password? <a href="/contact" class="underline hover:text-foreground">Contact us</a>.</p>
+    <p>New to Ventra Fund? <a href="/partner" class="underline hover:text-foreground">Onboard now</a>.</p>
+  </div>
+</PortalFrame>
+
+<script>
+  import { partnerAuthClient } from "@/lib/partner-auth-client";
+  import { gateOnFirstInteraction, gateOnTurnstile, takeTurnstileToken } from "@/lib/turnstile";
+
+  const PORTAL = "/partner/portal";
+
+  const passwordForm = document.querySelector<HTMLFormElement>("[data-password-form]")!;
+  const codeForm = document.querySelector<HTMLFormElement>("[data-code-form]")!;
+  const errorEl = document.querySelector<HTMLElement>("[data-auth-error]")!;
+  const widget = passwordForm.querySelector("turnstile-widget");
+  const signInBtn = passwordForm.querySelector<HTMLButtonElement>("[data-sign-in]")!;
+  const codeInput = codeForm.querySelector<HTMLInputElement>('input[name="code"]')!;
+  const codeLabel = codeForm.querySelector<HTMLElement>("[data-code-label]")!;
+  const toggleBackup = codeForm.querySelector<HTMLButtonElement>("[data-toggle-backup]")!;
+  let backup = false;
+
+  const showError = (message = "") => {
+    errorEl.textContent = message;
+    errorEl.hidden = !message;
+  };
+  const tooMany = "Too many attempts. Wait a minute and try again.";
+
+  // Like the other forms: the challenge loads once the form is touched, and "Sign in" stays
+  // disabled until it passes. A token is single-use, so every attempt re-gates.
+  if (widget) gateOnFirstInteraction({ form: passwordForm, widget, button: signInBtn, onError: showError });
+  const regate = () => { if (widget) gateOnTurnstile({ widget, button: signInBtn, onError: showError }); };
+
+  passwordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showError();
+    const data = new FormData(passwordForm);
+    const email = String(data.get("email") ?? "").trim();
+    const password = String(data.get("password") ?? "");
+    if (!email || !password) return showError("Enter your email and password.");
+
+    const token = widget ? takeTurnstileToken(widget) : undefined;
+    if (!token) return showError("Please complete the security check and try again.");
+
+    signInBtn.disabled = true;
+    const { data: result, error } = await partnerAuthClient.signIn.email(
+      { email, password },
+      { headers: { "x-captcha-response": token } },
+    );
+    regate();
+    if (error) {
+      return showError(
+        error.status === 429 ? tooMany
+        : error.status === 403 ? "Security check failed. Try again."
+        : error.status === 401 ? "Wrong email or password."
+        : "Couldn't sign you in. Try again.",
+      );
+    }
+    // With an authenticator app, the password only opens the code step (a short-lived cookie
+    // carries it); otherwise the session is already set.
+    if ((result as { twoFactorRedirect?: boolean } | null)?.twoFactorRedirect) {
+      passwordForm.hidden = true;
+      codeForm.hidden = false;
+      codeInput.focus();
+      return;
+    }
+    location.assign(PORTAL);
+  });
+
+  // A backup code is two groups of 5 letters and digits ("aB3dE-fG5hI"), not 6 digits.
+  toggleBackup.addEventListener("click", () => {
+    backup = !backup;
+    showError();
+    codeForm.reset();
+    codeLabel.textContent = backup ? "Backup code" : "Code from your authenticator app";
+    toggleBackup.textContent = backup ? "Use your authenticator app instead" : "Use a backup code instead";
+    codeInput.inputMode = backup ? "text" : "numeric";
+    codeInput.autocomplete = backup ? "off" : "one-time-code";
+    codeInput.pattern = backup ? "[A-Za-z0-9]{5}-[A-Za-z0-9]{5}" : "[0-9]{6}";
+    codeInput.maxLength = backup ? 11 : 6;
+    codeInput.focus();
+  });
+
+  codeForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showError();
+    const code = codeInput.value.trim();
+    if (!codeInput.checkValidity()) return showError(backup ? "Enter one of your backup codes." : "Enter the 6-digit code.");
+
+    const submit = codeForm.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    submit.disabled = true;
+    const { error } = backup
+      ? await partnerAuthClient.twoFactor.verifyBackupCode({ code })
+      : await partnerAuthClient.twoFactor.verifyTotp({ code });
+    if (error) {
+      submit.disabled = false;
+      // Better Auth's two-factor codes. The code step lasts 10 minutes and allows 5 tries; after
+      // that, sign in again. Repeated failures lock the authenticator step for a while.
+      const restart = "This step has expired. Reload the page and sign in again.";
+      const messages: Record<string, string> = {
+        INVALID_CODE: "That code didn't work. Check the time on your phone and try again.",
+        INVALID_BACKUP_CODE: "That backup code didn't work.",
+        INVALID_TWO_FACTOR_COOKIE: restart,
+        TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: restart,
+        ACCOUNT_TEMPORARILY_LOCKED: "Too many wrong codes. Try again later, or contact us.",
+      };
+      return showError(messages[error.code ?? ""] ?? (error.status === 429 ? tooMany : "Couldn't verify the code. Try again."));
+    }
+    location.assign(PORTAL);
+  });
+</script>

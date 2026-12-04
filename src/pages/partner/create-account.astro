@@ -1,22 +1,68 @@
 ---
-// Stand-in for account creation: the link /api/partner emails a broker once their firm is confirmed
-// lands here. There are no ISO accounts yet, so nothing is created; the page says what happens
-// instead. When accounts exist, this becomes the real sign-up, behind a signed token in that link.
-import PageShell from "@/components/page/PageShell.astro";
-import PageHero from "@/components/page/PageHero.astro";
-import Section from "@/components/page/Section.astro";
-import PillLink from "@/components/page/PillLink.astro";
+// Where the account link lands (/api/partner emails it once a broker's firm is confirmed; see
+// sendAccountLink in src/lib/server/auth.ts). The link carries a one-time token (?token=), and
+// nothing happens until the broker presses Continue: mail scanners such as Microsoft Safe Links
+// open the links in incoming mail, and a page that signed in on load would spend the token before
+// the broker ever saw it. Continue hands the token to Better Auth (/api/auth/magic-link/verify),
+// which signs them in and sends them on to /partner/setup, or back here with ?error= when the
+// link is used up or expired, or the account already has a password.
+//
+// Prerendered: the page itself never sees the token server-side.
+import PortalFrame from "@/components/partner/PortalFrame.astro";
+import { Button } from "@/ui/button";
 ---
 
-<PageShell title="Create your account">
-  <PageHero title="Create your ISO account">
-    <p>Account sign-up is on its way. Until it opens, your relationship manager will finish onboarding you by email.</p>
-  </PageHero>
+<PortalFrame title="Create your account">
+  {/* With a token: one button. Shown by the script below. */}
+  <section data-ready hidden class="flex flex-col gap-5">
+    <p class="text-muted-foreground">Your firm is confirmed. Continue to set a password for your Ventra Fund ISO account.</p>
+    <Button size="lg" class="self-start" data-continue>Continue</Button>
+  </section>
 
-  <Section tone="muted">
+  {/* Without one, or sent back with an error. The text is set by the script below. */}
+  <section data-problem hidden class="flex flex-col gap-5">
+    <p data-problem-text role="alert" class="text-muted-foreground"></p>
     <div class="flex flex-wrap gap-3">
-      <PillLink href="/contact">Contact us</PillLink>
-      <PillLink href="/new-isos" variant="outline">What to expect</PillLink>
+      <Button as="a" href="/partner/login" size="lg">Sign in</Button>
+      <Button as="a" href="/partner" variant="outline" size="lg">Onboard again</Button>
     </div>
-  </Section>
-</PageShell>
+  </section>
+</PortalFrame>
+
+<script>
+  // Better Auth's error codes (magic-link plugin): INVALID_TOKEN for a link that's expired or
+  // already used; failed_to_create_session when the account hook refused the sign-in, which
+  // means the account already has a password (src/lib/server/auth.ts).
+  const PROBLEMS: Record<string, string> = {
+    INVALID_TOKEN: "This link has expired or was already used. If you've set a password, sign in. Otherwise, onboard again for a new link.",
+    failed_to_create_session: "Your account already has a password, so this link can't sign you in. Sign in with your password instead.",
+  };
+  const INCOMPLETE = "This link is incomplete. Open it from your email again, or onboard again for a new one.";
+
+  const params = new URLSearchParams(location.search);
+  const token = params.get("token");
+  const error = params.get("error");
+  // Out of the address bar (and so out of history and the next page's Referer); kept in memory
+  // for the button. A reload loses it, and the email link still works.
+  if (token || error) history.replaceState(null, "", location.pathname);
+
+  const ready = document.querySelector<HTMLElement>("[data-ready]")!;
+  const problem = document.querySelector<HTMLElement>("[data-problem]")!;
+
+  if (token && !error) {
+    ready.hidden = false;
+    const button = ready.querySelector<HTMLButtonElement>("[data-continue]")!;
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      const verify = new URLSearchParams({
+        token,
+        callbackURL: "/partner/setup",
+        errorCallbackURL: "/partner/create-account/",
+      });
+      location.assign(`/api/auth/magic-link/verify?${verify}`);
+    });
+  } else {
+    problem.querySelector("[data-problem-text]")!.textContent = (error && PROBLEMS[error]) || (error ? PROBLEMS.INVALID_TOKEN : INCOMPLETE);
+    problem.hidden = false;
+  }
+</script>

@@ -11,7 +11,7 @@ import { emailDomain, isPersonalEmailDomain, partnerRequest } from '@/lib/partne
 import { invalidBody, json, methodNotAllowed, readJson, requireSecrets } from '@/lib/server/http';
 import { sendEmail } from '@/lib/server/email';
 import { researchFirm, type FirmResearch } from '@/lib/server/firm-research';
-import { accountLinkEmail, onboardingNoticeEmail, type OnboardingOutcome } from '@/lib/server/partner-email';
+import { onboardingNoticeEmail, type OnboardingOutcome } from '@/lib/server/partner-email';
 import { verifyTurnstile } from '@/lib/server/turnstile';
 import { enforceRateLimit } from '@/lib/server/rate-limit';
 
@@ -23,17 +23,14 @@ const TAG = 'partner';
 // Must match the `action` the widget is rendered with (see partner.astro).
 const TURNSTILE_ACTION = 'partner';
 
-// Where the account email sends a confirmed broker. A stand-in: the page there says accounts are on
-// their way, and the link carries no token because there is nothing yet for one to unlock.
-const ACCOUNT_PATH = '/partner/create-account';
-
 // Onboarding without a person in the loop. Every address gets one of three answers, which the page
 // turns into a screen (partner.astro):
 //   personal    a free mailbox (gmail.com, ...): nothing to research, the team gets in touch. The
 //               page then offers an optional LinkedIn link, sent on by /api/partner/linkedin.
 //   confirmed   the website at the email's domain, or the web around it, reads as business
 //               funding (src/lib/server/firm-research.ts, graded loosely on purpose): the broker
-//               is emailed the account link.
+//               is emailed a one-time link that creates their ISO account (sendAccountLink in
+//               src/lib/server/auth.ts, landing on /partner/create-account).
 //   review      nothing confirmed the firm, or a vendor or the link email failed: the team gets in
 //               touch. Research never fails the request; it only decides who acts next.
 // The team inbox hears about every submission, with whatever the research found.
@@ -78,12 +75,10 @@ export const POST: APIRoute = async ({ request, url }) => {
     research = await researchFirm(domain, { firecrawl: FIRECRAWL_API_KEY, tavily: TAVILY_API_KEY });
     outcome = research.confirmed ? 'confirmed' : 'review';
     if (research.confirmed) {
-      const sent = await sendEmail(TAG, secrets.RESEND_API_KEY, {
-        from: secrets.CONTACT_FROM_EMAIL,
-        to: email,
-        replyTo: secrets.CONTACT_TO_EMAIL,
-        ...accountLinkEmail({ firstName, domain, link: `${url.origin}${ACCOUNT_PATH}` }),
-      });
+      // False also when sign-in is unavailable (no D1 under `astro dev`): the team takes over.
+      // Loaded here so the personal and review answers never pull in auth.
+      const { sendAccountLink } = await import('@/lib/server/auth');
+      const sent = await sendAccountLink({ email, firstName, origin: url.origin, headers: request.headers });
       if (!sent) {
         outcome = 'review';
         linkFailed = true;

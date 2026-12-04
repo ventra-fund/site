@@ -1,0 +1,24 @@
+---
+// The frame for the ISO portal's own pages (/partner/create-account, /login, /setup, /portal): the
+// onboarding form's narrow column and large title (src/pages/partner.astro), kept out of search.
+import Layout from "@/layouts/Layout.astro";
+import Footer from "@/components/Footer.astro";
+
+interface Props {
+  /** The <title>, and the page heading unless `heading` is given. */
+  title: string;
+  heading?: string;
+}
+
+const { title, heading = title } = Astro.props;
+---
+
+<Layout title={title} noindex>
+  <main class="w-full min-h-screen px-4 pt-30 pb-20">
+    <div class="mx-auto flex max-w-md flex-col gap-8">
+      <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.02] tracking-[-0.04em]">{heading}</h1>
+      <slot />
+    </div>
+  </main>
+  <Footer />
+</Layout>

@@ -1,0 +1,312 @@
+---
+// Account setup, reached from the account link (/partner/create-account signs the broker in and
+// lands here) and later from the portal's "finish setting up" link. One page, one step at a time,
+// showing only what the account still lacks:
+//   password        required: the account link works only once, so this is how they sign in from now on
+//   authenticator   optional: an authenticator app, listed as "Ventra Fund: <email>", then backup codes
+//   phone           optional: the best number to call, passed to the team
+// Skipping only moves on; a skipped step is offered again next time this page opens. After the
+// last step, the portal. Signed-in partners only (src/middleware.ts).
+import PortalFrame from "@/components/partner/PortalFrame.astro";
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+import { userHasPassword } from "@/lib/server/auth";
+import { AUTHENTICATOR_ISSUER, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/partner-account";
+
+export const prerender = false;
+
+const { user } = Astro.locals.partnerSession!;
+const needsPassword = !(await userHasPassword(user.id));
+const needsAuthenticator = !user.twoFactorEnabled;
+const needsPhone = !user.phone;
+if (!needsPassword && !needsAuthenticator && !needsPhone) return Astro.redirect("/partner/portal");
+
+// Digits with the usual separators; normalizeUsPhone on the server has the final say.
+const PHONE_PATTERN = "\\+?[0-9\\s\\(\\)\\.\\-]{10,20}";
+const authenticatorLabel = `${AUTHENTICATOR_ISSUER}: ${user.email}`;
+// The first step the account needs is shown; the script reveals the rest in turn.
+const first = needsPassword ? "password" : needsAuthenticator ? "authenticator" : "phone";
+---
+
+<PortalFrame title="Set up your account" heading="Set up your account">
+  <div data-setup data-email={user.email} class="flex flex-col gap-8">
+    {needsPassword && (
+      <section data-step="password" hidden={first !== "password"} class="flex flex-col gap-5">
+        <h2 tabindex="-1" class="text-2xl font-medium tracking-[-0.02em] outline-none">Create a password</h2>
+        <p class="text-muted-foreground">You'll sign in with <span class="text-foreground">{user.email}</span> and this password.</p>
+        <form data-password-form novalidate class="flex flex-col gap-5">
+          {/* For password managers, which save the new password against this username. */}
+          <input type="email" name="username" value={user.email} autocomplete="username" readonly hidden />
+          <label class="flex flex-col gap-1.5 text-sm font-medium">
+            Password
+            <Input name="password" type="password" required minlength={PASSWORD_MIN_LENGTH} maxlength={PASSWORD_MAX_LENGTH} autocomplete="new-password" aria-describedby="password-rule" />
+          </label>
+          <p id="password-rule" class="-mt-3 text-xs text-muted-foreground">At least {PASSWORD_MIN_LENGTH} characters.</p>
+          <label class="flex flex-col gap-1.5 text-sm font-medium">
+            Confirm password
+            <Input name="confirm" type="password" required maxlength={PASSWORD_MAX_LENGTH} autocomplete="new-password" />
+          </label>
+          <p data-error hidden role="alert" class="text-sm text-destructive"></p>
+          <Button type="submit" size="lg" class="self-start">Continue</Button>
+        </form>
+      </section>
+    )}
+
+    {needsAuthenticator && (
+      <section data-step="authenticator" hidden={first !== "authenticator"} class="flex flex-col gap-5">
+        <h2 tabindex="-1" class="text-2xl font-medium tracking-[-0.02em] outline-none">Add an authenticator app</h2>
+        <p class="text-muted-foreground">Optional. Each time you sign in, you'll also enter a 6-digit code from an app like Google Authenticator, Microsoft Authenticator or 1Password.</p>
+
+        {/* 1. Start: asks for the password unless it was just set on this page. */}
+        <form data-totp-start novalidate class="flex flex-col gap-5">
+          {!needsPassword && (
+            <label class="flex flex-col gap-1.5 text-sm font-medium">
+              Your password
+              <Input name="password" type="password" required maxlength={PASSWORD_MAX_LENGTH} autocomplete="current-password" />
+            </label>
+          )}
+          <p data-error hidden role="alert" class="text-sm text-destructive"></p>
+          <div class="flex flex-wrap gap-3">
+            <Button type="submit" size="lg">Set up</Button>
+            <Button type="button" variant="outline" size="lg" data-skip>Skip</Button>
+          </div>
+        </form>
+
+        {/* 2. Scan, then confirm with a code. */}
+        <form data-totp-verify hidden novalidate class="flex flex-col gap-5">
+          <p class="text-sm">Scan this code with your authenticator app. It's listed as <strong class="font-semibold">{authenticatorLabel}</strong>.</p>
+          {/* Dark modules on white in either theme, so it always scans. */}
+          <div data-qr role="img" aria-label="QR code for your authenticator app" class="size-48 rounded-lg bg-white p-2 [&>svg]:size-full"></div>
+          <details class="text-sm">
+            <summary class="cursor-pointer text-muted-foreground hover:text-foreground">Can't scan it?</summary>
+            <p class="mt-2">In your app, add an account by setup key and enter:</p>
+            <p class="mt-1 font-mono text-base tracking-wider break-all" data-key></p>
+          </details>
+          <label class="flex flex-col gap-1.5 text-sm font-medium">
+            6-digit code from the app
+            <Input name="code" type="text" required autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" />
+          </label>
+          <p data-error hidden role="alert" class="text-sm text-destructive"></p>
+          <div class="flex flex-wrap gap-3">
+            <Button type="submit" size="lg">Turn on</Button>
+            <Button type="button" variant="outline" size="lg" data-skip>Skip</Button>
+          </div>
+        </form>
+
+        {/* 3. On: the backup codes, shown this once. */}
+        <div data-totp-backup hidden class="flex flex-col gap-5">
+          <p role="status" tabindex="-1" class="font-medium outline-none">Your authenticator app is on.</p>
+          <p class="text-sm text-muted-foreground">Save these backup codes somewhere safe. If you lose your phone, each one signs you in once in place of a code. They won't be shown again.</p>
+          <ul data-codes class="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg bg-secondary p-4 font-mono text-sm"></ul>
+          <div class="flex flex-wrap gap-3">
+            <Button type="button" size="lg" data-next>I've saved them</Button>
+            <Button type="button" variant="outline" size="lg" data-copy>Copy codes</Button>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {needsPhone && (
+      <section data-step="phone" hidden={first !== "phone"} class="flex flex-col gap-5">
+        <h2 tabindex="-1" class="text-2xl font-medium tracking-[-0.02em] outline-none">Best number to call</h2>
+        <p class="text-muted-foreground">Optional. Your relationship manager will call you on it.</p>
+        <form data-phone-form novalidate class="flex flex-col gap-5">
+          <label class="flex flex-col gap-1.5 text-sm font-medium">
+            Phone number
+            <Input name="phone" type="tel" required maxlength="40" pattern={PHONE_PATTERN} autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" />
+          </label>
+          <p data-error hidden role="alert" class="text-sm text-destructive"></p>
+          <div class="flex flex-wrap gap-3">
+            <Button type="submit" size="lg">Save</Button>
+            <Button type="button" variant="outline" size="lg" data-skip>Skip</Button>
+          </div>
+        </form>
+      </section>
+    )}
+  </div>
+</PortalFrame>
+
+<script>
+  import { renderSVG } from "uqr";
+  import { authenticatorKey, authenticatorUri, partnerAuthClient } from "@/lib/partner-auth-client";
+  import { AUTHENTICATOR_ISSUER } from "@/lib/partner-account";
+  import { markServerIssues, setupValidation, showMessage, validateForm, type FieldIssue } from "@/lib/form";
+
+  const PORTAL = "/partner/portal";
+  const TOO_MANY = "Too many attempts. Wait a few seconds and try again.";
+  // The session is gone (it lasts a day) or was never a partner's: the account link is spent, so
+  // the way back is signing in, or a new link if no password was set.
+  const SIGNED_OUT = "You've been signed out. Sign in again, or onboard again for a new link if you hadn't set a password yet.";
+
+  const root = document.querySelector<HTMLElement>("[data-setup]")!;
+  const email = root.dataset.email!;
+  const steps = [...root.querySelectorAll<HTMLElement>("[data-step]")];
+  let current = steps.findIndex((s) => !s.hidden);
+  // Set in step one and reused to turn on the authenticator, which asks for the password again.
+  let password = "";
+
+  function next() {
+    steps[current].hidden = true;
+    current += 1;
+    const step = steps[current];
+    if (!step) return location.assign(PORTAL);
+    step.hidden = false;
+    step.querySelector<HTMLElement>("h2")?.focus();
+  }
+
+  for (const skip of root.querySelectorAll<HTMLButtonElement>("[data-skip]")) skip.addEventListener("click", next);
+
+  const errorOf = (form: HTMLElement) => form.querySelector<HTMLElement>("[data-error]")!;
+  const submitOf = (form: HTMLFormElement) => form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+
+  /** validateForm, but say what's wrong with the first bad field instead of only highlighting it. */
+  function check(form: HTMLFormElement): boolean {
+    const errorEl = errorOf(form);
+    if (validateForm(form, errorEl)) return true;
+    const bad = form.querySelector<HTMLInputElement>('[aria-invalid="true"]');
+    if (bad?.validationMessage) showMessage(errorEl, bad.validationMessage);
+    return false;
+  }
+
+  /** POST JSON to one of our /api/partner/account routes. */
+  async function post(url: string, body: Record<string, unknown>) {
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; fields?: FieldIssue[] };
+      return { ok: res.ok, status: res.status, data };
+    } catch {
+      return { ok: false, status: 0, data: {} as { error?: string; fields?: FieldIssue[] } };
+    }
+  }
+
+  // Step: password ---------------------------------------------------------------------------------
+  const passwordForm = root.querySelector<HTMLFormElement>("[data-password-form]");
+  if (passwordForm) {
+    setupValidation(passwordForm);
+    const field = passwordForm.querySelector<HTMLInputElement>('input[name="password"]')!;
+    const confirm = passwordForm.querySelector<HTMLInputElement>('input[name="confirm"]')!;
+    confirm.addEventListener("input", () => confirm.setCustomValidity(""));
+
+    passwordForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const errorEl = errorOf(passwordForm);
+      errorEl.hidden = true;
+      confirm.setCustomValidity(confirm.value && confirm.value !== field.value ? "The passwords don't match." : "");
+      if (!check(passwordForm)) return;
+
+      const submit = submitOf(passwordForm);
+      submit.disabled = true;
+      const res = await post("/api/partner/account/password", { password: field.value });
+      submit.disabled = false;
+      if (res.ok) {
+        password = field.value;
+        passwordForm.reset();
+        return next();
+      }
+      // Set meanwhile in another tab: reloaded, the page skips this step and asks for it where needed.
+      if (res.data.error === "password_already_set") return location.reload();
+      if (res.data.error === "invalid_body" && res.data.fields?.length) return markServerIssues(passwordForm, res.data.fields, errorEl);
+      showMessage(errorEl, res.status === 401 ? SIGNED_OUT : "Couldn't save your password. Try again.");
+    });
+  }
+
+  // Step: authenticator ----------------------------------------------------------------------------
+  const totpStart = root.querySelector<HTMLFormElement>("[data-totp-start]");
+  const totpVerify = root.querySelector<HTMLFormElement>("[data-totp-verify]");
+  const totpBackup = root.querySelector<HTMLElement>("[data-totp-backup]");
+  if (totpStart && totpVerify && totpBackup) {
+    setupValidation(totpStart);
+    setupValidation(totpVerify);
+    let backupCodes: string[] = [];
+
+    totpStart.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const errorEl = errorOf(totpStart);
+      errorEl.hidden = true;
+      if (!check(totpStart)) return;
+      const typed = totpStart.querySelector<HTMLInputElement>('input[name="password"]')?.value;
+
+      const submit = submitOf(totpStart);
+      submit.disabled = true;
+      const { data, error } = await partnerAuthClient.twoFactor.enable({ password: typed ?? password });
+      submit.disabled = false;
+      if (error || !data || !("totpURI" in data) || !data.totpURI) {
+        return showMessage(
+          errorEl,
+          error?.code === "INVALID_PASSWORD" ? "That password isn't right."
+          : error?.status === 429 ? TOO_MANY
+          : error?.status === 401 ? SIGNED_OUT
+          : "Couldn't start setup. Try again.",
+        );
+      }
+
+      // The QR library draws only modules from the encoded bits; nothing from the URI is markup.
+      totpVerify.querySelector<HTMLElement>("[data-qr]")!.innerHTML = renderSVG(authenticatorUri(data.totpURI, AUTHENTICATOR_ISSUER, email), { border: 1 });
+      totpVerify.querySelector<HTMLElement>("[data-key]")!.textContent = authenticatorKey(data.totpURI);
+      backupCodes = data.backupCodes ?? [];
+      totpStart.hidden = true;
+      totpVerify.hidden = false;
+      totpVerify.querySelector<HTMLInputElement>('input[name="code"]')!.focus();
+    });
+
+    totpVerify.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const errorEl = errorOf(totpVerify);
+      errorEl.hidden = true;
+      if (!check(totpVerify)) return;
+      const code = totpVerify.querySelector<HTMLInputElement>('input[name="code"]')!.value.trim();
+
+      const submit = submitOf(totpVerify);
+      submit.disabled = true;
+      // Confirms the app has the secret, and only then turns it on for sign-in.
+      const { error } = await partnerAuthClient.twoFactor.verifyTotp({ code });
+      submit.disabled = false;
+      if (error) {
+        return showMessage(
+          errorEl,
+          error.code === "INVALID_CODE" ? "That code didn't work. Codes change every 30 seconds; enter the one showing now."
+          : error.status === 429 ? TOO_MANY
+          : "Couldn't turn it on. Try again.",
+        );
+      }
+
+      const list = totpBackup.querySelector<HTMLElement>("[data-codes]")!;
+      list.replaceChildren(...backupCodes.map((c) => Object.assign(document.createElement("li"), { textContent: c })));
+      totpVerify.hidden = true;
+      totpBackup.hidden = false;
+      totpBackup.querySelector<HTMLElement>("[role=status]")?.focus();
+    });
+
+    const copy = totpBackup.querySelector<HTMLButtonElement>("[data-copy]")!;
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(backupCodes.join("\n"));
+        copy.textContent = "Copied";
+      } catch {
+        copy.textContent = "Couldn't copy: select them instead";
+      }
+    });
+    totpBackup.querySelector("[data-next]")!.addEventListener("click", next);
+  }
+
+  // Step: best number to call ----------------------------------------------------------------------
+  const phoneForm = root.querySelector<HTMLFormElement>("[data-phone-form]");
+  if (phoneForm) {
+    setupValidation(phoneForm);
+    phoneForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const errorEl = errorOf(phoneForm);
+      errorEl.hidden = true;
+      if (!check(phoneForm)) return;
+      const phone = phoneForm.querySelector<HTMLInputElement>('input[name="phone"]')!.value.trim();
+
+      const submit = submitOf(phoneForm);
+      submit.disabled = true;
+      const res = await post("/api/partner/account/phone", { phone });
+      submit.disabled = false;
+      if (res.ok) return next();
+      if (res.data.error === "invalid_body" && res.data.fields?.length) return markServerIssues(phoneForm, res.data.fields, errorEl);
+      showMessage(errorEl, res.status === 401 ? SIGNED_OUT : "Couldn't save your number. Try again.");
+    });
+  }
+</script>

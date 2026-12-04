@@ -1,0 +1,50 @@
+---
+// The ISO portal's home, v1: where sign-in and account setup end. For now it only shows the
+// account (with a way back to the optional setup steps) and says where deals go until the portal
+// takes them. Signed-in partners only (src/middleware.ts); one without a password yet is sent to
+// finish setup first.
+import PortalFrame from "@/components/partner/PortalFrame.astro";
+import { Button } from "@/ui/button";
+import { userHasPassword } from "@/lib/server/auth";
+import { formatUsPhone } from "@/lib/partner-account";
+
+export const prerender = false;
+
+const { user } = Astro.locals.partnerSession!;
+if (!(await userHasPassword(user.id))) return Astro.redirect("/partner/setup");
+
+const rows = [
+  { label: "Email", value: user.email },
+  { label: "Firm", value: user.email.slice(user.email.lastIndexOf("@") + 1) },
+  { label: "Authenticator app", value: user.twoFactorEnabled ? "On" : "Off" },
+  { label: "Best number to call", value: user.phone ? formatUsPhone(user.phone) : "Not added" },
+];
+const unfinished = !user.twoFactorEnabled || !user.phone;
+---
+
+<PortalFrame title="Partner portal" heading={user.name ? `Welcome, ${user.name}` : "Welcome"}>
+  <p class="text-muted-foreground">Your ISO account is set up. Submitting deals here is on its way. Until then, send deals to your relationship manager.</p>
+
+  <dl class="flex flex-col divide-y divide-border border-y border-border text-sm">
+    {rows.map((r) => (
+      <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
+        <dt class="text-muted-foreground">{r.label}</dt>
+        <dd class="font-medium break-all">{r.value}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <div class="flex flex-wrap gap-3">
+    {unfinished && <Button as="a" href="/partner/setup" size="lg">Finish setting up</Button>}
+    <Button variant="outline" size="lg" data-sign-out>Sign out</Button>
+  </div>
+</PortalFrame>
+
+<script>
+  import { partnerAuthClient } from "@/lib/partner-auth-client";
+
+  document.querySelector("[data-sign-out]")?.addEventListener("click", async () => {
+    await partnerAuthClient.signOut();
+    location.assign("/partner/login");
+  });
+</script>

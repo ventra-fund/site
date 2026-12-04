@@ -12,10 +12,14 @@ interface Email {
 
 const paragraphs = (lines: string[]) => lines.map((l) => `<p>${l}</p>`).join('');
 
-/** To the broker, once their firm is confirmed: where to create their account. */
-export function accountLinkEmail(opts: { firstName: string; domain: string; link: string }): Email {
+/**
+ * To the broker, once their firm is confirmed: the one-time link that creates their account
+ * (src/lib/server/auth.ts, sendAccountLink). `hours` is how long the link works.
+ */
+export function accountLinkEmail(opts: { firstName: string; domain: string; link: string; hours: number }): Email {
   const hello = `Hi ${opts.firstName},`;
   const confirmed = `Thanks for onboarding with Ventra Fund. We confirmed that ${opts.domain} works in business funding, so you can create your official ISO account now.`;
+  const expiry = `The link works once, for the next ${opts.hours} hours.`;
   const ignore = "If you didn't fill in our onboarding form, you can ignore this email.";
   return {
     subject: 'Create your Ventra Fund ISO account',
@@ -23,9 +27,26 @@ export function accountLinkEmail(opts: { firstName: string; domain: string; link
       escapeHtml(hello),
       escapeHtml(confirmed),
       `<a href="${escapeHtml(opts.link)}">Create your account</a>`,
+      escapeHtml(expiry),
       escapeHtml(ignore),
     ]),
-    text: [hello, '', confirmed, '', opts.link, '', ignore].join('\n'),
+    text: [hello, '', confirmed, '', opts.link, '', expiry, '', ignore].join('\n'),
+  };
+}
+
+/** To the team inbox: the best number to call, given by a partner while setting up their account. */
+export function phoneNoticeEmail(opts: { name: string; email: string; phone: string }): Email {
+  const { name, email, phone } = opts;
+  const who = name || email;
+  return {
+    subject: `Best number to call: ${who}`,
+    html: paragraphs([
+      `<strong>Name:</strong> ${escapeHtml(name)}`,
+      `<strong>Email:</strong> ${escapeHtml(email)}`,
+      `<strong>Best number to call:</strong> ${escapeHtml(phone)}`,
+      'They added it while setting up their ISO account.',
+    ]),
+    text: [`Name: ${name}`, `Email: ${email}`, `Best number to call: ${phone}`, '', 'They added it while setting up their ISO account.'].join('\n'),
   };
 }
 

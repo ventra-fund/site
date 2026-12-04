@@ -62,8 +62,8 @@
 	// run every database's migrations. No `database_id`s: `wrangler deploy` provisions each
 	// database on first deploy and writes the id back. One environment only, no staging copies.
 	"d1_databases": [
-		// Admin sign-in (src/lib/server/auth.ts): users, sessions, one-time codes and rate-limit
-		// counters. Schema in migrations/.
+		// Admin and partner (ISO) sign-in (src/lib/server/auth.ts): users, sessions, passwords,
+		// one-time codes and account links, authenticator secrets and rate-limit counters. Schema in migrations/.
 		{
 			"binding": "AUTH_DB",
 			"database_name": "ventra-fund-auth",
