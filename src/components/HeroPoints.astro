@@ -1,6 +1,7 @@
 ---
 // The hero's tag lines as Main Capital's text accordion: each line shows its lead, and the rest of the
-// sentence unfolds on hover, focus or tap while the other lines dim.
+// sentence unfolds on hover, focus or tap while the other lines dim. On touch screens (no hover) every
+// line shows in full instead.
 //
 // One change from Main Capital: there, the list grows down into empty space. Here the hero button
 // sits right under it, and the 3D scene re-frames whenever the hero copy changes size, so the list
@@ -85,6 +86,28 @@ const { points, class: className } = Astro.props;
     .hero-point-rest {
       display: block;
       text-wrap: balance;
+    }
+  }
+  /* Touch screens can't hover, and a tap-to-reveal goes unnoticed there, so every point shows its whole
+     sentence: no accordion, no dimming, and the list takes its natural height. */
+  @media (hover: none) {
+    .hero-points {
+      height: auto;
+    }
+    .hero-point,
+    .hero-point[data-open] {
+      height: auto;
+      padding-bottom: 0;
+      cursor: auto;
+    }
+    .hero-point-rest,
+    .hero-point[data-open] .hero-point-rest {
+      opacity: 1;
+      filter: none;
+      transition: none;
+    }
+    .hero-points:has([data-open]) .hero-point:not([data-open]) {
+      color: inherit;
     }
   }
   @media (prefers-reduced-motion: reduce) {
