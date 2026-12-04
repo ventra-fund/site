@@ -1,13 +1,19 @@
 ---
-// Onboarding: a first name and a professional email, nothing else. A relationship manager follows up.
+// Onboarding: a first name and an email, nothing else. /api/partner decides what happens next. The
+// form gives way to a loading screen, then to one of three results: a personal email (the team gets
+// in touch, and the broker can add their LinkedIn profile through /api/partner/linkedin), a firm
+// confirmed online (the broker is emailed the account link), or anything else (the team gets in touch).
 import Layout from "@/layouts/Layout.astro";
 import Footer from "@/components/Footer.astro";
 import Turnstile from "@/components/Turnstile.astro";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
 
 // Mirrors the server's z.email(): the browser's own type="email" check would pass "me@localhost".
 const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
+// A linkedin.com link with a path, scheme optional. The server (normalizeLinkedIn) has the final say.
+const LINKEDIN_PATTERN = "(https?:\\/\\/)?([\\w\\-]+\\.)*[Ll]inked[Ii]n\\.com\\/\\S+";
 ---
 <Layout title="Onboard">
     <main class="w-full min-h-screen px-4 pt-30 pb-20">
@@ -20,14 +26,14 @@ const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
                     <Input name="firstName" type="text" required maxlength="100" autocomplete="given-name" />
                 </label>
                 <label class="flex flex-col gap-1.5 text-sm font-medium">
-                    Professional email
+                    Work email
                     <Input name="email" type="email" required maxlength="254" pattern={EMAIL_PATTERN} autocomplete="email" />
                 </label>
 
-                <Turnstile action="partner" />
+                {/* flexible: a visible challenge spans the form's width, like the fields (300px minimum). */}
+                <Turnstile action="partner" size="flexible" class="block" />
 
                 <p data-partner-error hidden role="alert" class="text-sm text-destructive"></p>
-                <p data-partner-success hidden role="status" class="text-sm font-medium text-foreground">Thanks, we'll be in touch.</p>
 
                 <Button type="submit" size="lg" class="self-start" data-partner-submit data-label="Submit" disabled>Checking security…</Button>
                 {/* Notice, not a checkbox: sending is the agreement. */}
@@ -36,6 +42,37 @@ const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
                     and <a href="/privacy" class="underline hover:text-foreground" target="_blank" rel="noopener">Privacy Policy</a>.
                 </p>
             </form>
+
+            {/* In place of the form while /api/partner works: researching a firm takes a few seconds,
+                sometimes up to half a minute. Focus moves to the title. */}
+            <section data-partner-loading hidden class="flex flex-col gap-3">
+                <LoaderCircle class="size-8 text-muted-foreground motion-safe:animate-spin" aria-hidden="true" />
+                <h2 data-loading-title tabindex="-1" class="text-2xl font-medium tracking-[-0.02em] outline-none">Checking your firm</h2>
+                <p class="text-muted-foreground">Confirming your industry affiliation. This can take up to 30 seconds.</p>
+            </section>
+
+            {/* Filled in from the response's `outcome` (see RESULTS below). Focus moves to the title. */}
+            <section data-partner-success hidden class="flex flex-col gap-3">
+                <h2 data-result-title tabindex="-1" class="text-2xl font-medium tracking-[-0.02em] outline-none"></h2>
+                <p data-result-text class="text-muted-foreground"></p>
+
+                {/* Personal emails only. */}
+                <form data-linkedin-form hidden novalidate class="mt-4 flex flex-col gap-5">
+                    <p class="text-sm">Optional: add your LinkedIn profile so we know who we're contacting.</p>
+                    <label class="flex flex-col gap-1.5 text-sm font-medium">
+                        LinkedIn profile
+                        <Input name="linkedin" type="text" inputmode="url" required maxlength="300" pattern={LINKEDIN_PATTERN} placeholder="linkedin.com/in/your-name" autocomplete="url" />
+                    </label>
+
+                    <Turnstile action="partner-linkedin" size="flexible" class="block" />
+
+                    <p data-linkedin-error hidden role="alert" class="text-sm text-destructive"></p>
+
+                    <Button type="submit" size="lg" class="self-start" data-linkedin-submit data-label="Send" disabled>Checking security…</Button>
+                </form>
+                {/* Outside the form, which is hidden once it has sent. */}
+                <p data-linkedin-success hidden role="status" class="mt-4 text-sm font-medium text-foreground">Thanks, we've passed your LinkedIn to our team.</p>
+            </section>
         </div>
     </main>
     <Footer />
@@ -45,12 +82,32 @@ const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
     import { gateOnFirstInteraction } from '@/lib/turnstile';
     import { setupValidation, showMessage, submitJson, validateForm } from '@/lib/form';
 
+    // One screen per outcome /api/partner returns; `review` covers anything not confirmed.
+    const RESULTS: Record<string, { title: string; text: (email: string) => string; linkedin?: boolean }> = {
+        personal: { title: 'Personal email used', text: () => "We'll contact you instead.", linkedin: true },
+        confirmed: {
+            title: 'Industry affiliation confirmed',
+            text: (email) => `We sent a link to ${email} to create your official account.`,
+        },
+        review: {
+            title: "We'll contact you",
+            text: (email) => `We couldn't finish onboarding you automatically, so a relationship manager will reach out to ${email}.`,
+        },
+    };
+
     const form = document.querySelector<HTMLFormElement>('[data-partner-form]');
     if (form) {
         const widget = form.querySelector('turnstile-widget');
         const submitBtn = form.querySelector<HTMLButtonElement>('[data-partner-submit]')!;
         const errorEl = form.querySelector<HTMLElement>('[data-partner-error]')!;
-        const successEl = form.querySelector<HTMLElement>('[data-partner-success]')!;
+        const loadingEl = document.querySelector<HTMLElement>('[data-partner-loading]')!;
+        const loadingTitle = loadingEl.querySelector<HTMLElement>('[data-loading-title]')!;
+        const successEl = document.querySelector<HTMLElement>('[data-partner-success]')!;
+        const resultTitle = successEl.querySelector<HTMLElement>('[data-result-title]')!;
+        const resultText = successEl.querySelector<HTMLElement>('[data-result-text]')!;
+        const linkedinForm = successEl.querySelector<HTMLFormElement>('[data-linkedin-form]')!;
+        // What the broker submitted, repeated with the LinkedIn follow-up.
+        let submitted = { firstName: '', email: '' };
 
         // Turnstile is only fetched once the user touches the form; from then on submit stays disabled
         // until it verifies (invisible first, visible fallback after 5s).
@@ -65,14 +122,63 @@ const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
             if (!validateForm(form, errorEl)) return;
 
             const data = new FormData(form);
+            const firstName = String(data.get('firstName') ?? '').trim();
+            const email = String(data.get('email') ?? '').trim();
             await submitJson({
                 form, widget, button: submitBtn, errorEl, successEl,
                 url: '/api/partner',
-                body: () => ({
-                    firstName: String(data.get('firstName') ?? '').trim(),
-                    email: String(data.get('email') ?? '').trim(),
-                }),
-                onSuccess: () => form.reset(),
+                body: () => ({ firstName, email }),
+                // The loading screen stands in for the form during the wait; a failure brings the
+                // form back, with its error, for another try.
+                onStart: () => {
+                    form.hidden = true;
+                    loadingEl.hidden = false;
+                    loadingTitle.focus();
+                },
+                onFailure: () => {
+                    loadingEl.hidden = true;
+                    form.hidden = false;
+                    form.querySelector<HTMLInputElement>('input[name="email"]')?.focus();
+                },
+                onSuccess: (res) => {
+                    loadingEl.hidden = true;
+                    const result = RESULTS[String(res.outcome)] ?? RESULTS.review;
+                    resultTitle.textContent = result.title;
+                    resultText.textContent = result.text(email);
+                    submitted = { firstName, email };
+                    linkedinForm.hidden = !result.linkedin;
+                    form.hidden = true;
+                    successEl.hidden = false;
+                    resultTitle.focus();
+                },
+            });
+        });
+
+        // The optional LinkedIn follow-up, shown on the personal-email screen. Same gate and submit
+        // choreography as the form above, with its own Turnstile widget (a token is single-use).
+        const linkedinWidget = linkedinForm.querySelector('turnstile-widget');
+        const linkedinBtn = linkedinForm.querySelector<HTMLButtonElement>('[data-linkedin-submit]')!;
+        const linkedinError = linkedinForm.querySelector<HTMLElement>('[data-linkedin-error]')!;
+        const linkedinSuccess = successEl.querySelector<HTMLElement>('[data-linkedin-success]')!;
+        if (linkedinWidget) {
+            gateOnFirstInteraction({ form: linkedinForm, widget: linkedinWidget, button: linkedinBtn, onError: (msg) => showMessage(linkedinError, msg) });
+        }
+        setupValidation(linkedinForm);
+
+        linkedinForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            linkedinError.hidden = true;
+            linkedinSuccess.hidden = true;
+            if (!validateForm(linkedinForm, linkedinError)) return;
+
+            const linkedin = String(new FormData(linkedinForm).get('linkedin') ?? '').trim();
+            await submitJson({
+                form: linkedinForm, widget: linkedinWidget, button: linkedinBtn,
+                errorEl: linkedinError, successEl: linkedinSuccess,
+                url: '/api/partner/linkedin',
+                body: () => ({ ...submitted, linkedin }),
+                // Sent once is enough: the form goes and the thank-you below it shows.
+                onSuccess: () => { linkedinForm.hidden = true; },
             });
         });
     }

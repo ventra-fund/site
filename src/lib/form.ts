@@ -124,7 +124,12 @@ export interface SubmitOptions {
   body: () => Record<string, unknown>;
   /** Copy for error codes only this endpoint returns, checked before the shared ones. */
   errorMessages?: Record<string, string>;
-  onSuccess?: () => void;
+  /** Called once the request is on its way (not when it never left, e.g. no Turnstile token yet). */
+  onStart?: () => void;
+  /** Called with the parsed JSON response body (empty when it isn't JSON). */
+  onSuccess?: (data: Record<string, unknown>) => void;
+  /** Called on any failure after onStart, before the error is shown: undo what onStart changed. */
+  onFailure?: () => void;
 }
 
 /**
@@ -133,13 +138,14 @@ export interface SubmitOptions {
  * failures are mapped back onto the fields they name.
  */
 export async function submitJson(opts: SubmitOptions): Promise<void> {
-  const { form, widget, button, errorEl, successEl, url, body, errorMessages, onSuccess } = opts;
+  const { form, widget, button, errorEl, successEl, url, body, errorMessages, onStart, onSuccess, onFailure } = opts;
   const showError = (msg: string) => showMessage(errorEl, msg);
 
   const token = widget ? takeTurnstileToken(widget) : undefined;
   if (!token) { showError('Please complete the security check and try again.'); return; }
 
   button.disabled = true;
+  onStart?.();
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -147,11 +153,12 @@ export async function submitJson(opts: SubmitOptions): Promise<void> {
       body: JSON.stringify({ ...body(), token }),
     });
     if (res.ok) {
-      onSuccess?.();
+      onSuccess?.((await res.json().catch(() => ({}))) as Record<string, unknown>);
       successEl.hidden = false;
       return;
     }
     const data = (await res.json().catch(() => ({}))) as { error?: string; fields?: FieldIssue[] };
+    onFailure?.();
     const custom = errorMessages?.[data.error ?? ''];
     if (custom) showError(custom);
     else if (data.error === 'invalid_body' && data.fields?.length) markServerIssues(form, data.fields, errorEl);
@@ -160,6 +167,7 @@ export async function submitJson(opts: SubmitOptions): Promise<void> {
     else if (data.error === 'too_many_requests') showError("Too many submissions from your network in the last minute, so this one wasn't sent. Please wait a minute and try again. If you're on a shared office connection, someone else may have just submitted a form.");
     else showError('Something went wrong. Please try again.');
   } catch {
+    onFailure?.();
     showError('Something went wrong. Please check your connection and try again.');
   } finally {
     // A Turnstile token is single-use: get a fresh one before the next attempt.

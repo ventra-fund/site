@@ -96,6 +96,11 @@ export default defineConfig({
       // Secret for the same reason: only /api/contact/reveal reads them, behind Turnstile.
       CONTACT_PARTNERS_EMAIL: envField.string({ context: "server", access: "secret", optional: true }),
       CONTACT_SUBMISSIONS_EMAIL: envField.string({ context: "server", access: "secret", optional: true }),
+      // Firm research for the onboarding form (src/lib/server/firm-research.ts): Firecrawl scrapes
+      // the website at a broker's email domain, Tavily searches the web for it. Without them no
+      // firm is confirmed and every broker is routed to the team.
+      FIRECRAWL_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      TAVILY_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
     },
   },
   integrations: [],

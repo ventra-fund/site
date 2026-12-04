@@ -12,6 +12,9 @@ import ClipboardList from '@lucide/astro/icons/clipboard-list';
 // Written for ISOs (the site is ISO-only): what we hold about the ISO, and about the merchants whose
 // files it sends us. Keep it in step with the code and the program:
 // - The forms: /api/partner and /api/contact email the team through Resend and store nothing.
+//   /api/partner also looks up the firm at a non-personal email's domain through Firecrawl and Tavily
+//   (src/lib/server/firm-research.ts). After a personal email, /api/partner/linkedin emails the team
+//   the LinkedIn link the ISO chooses to add.
 // - Onboarding documents: isoProgram.onboardingDocs (src/data/iso-program.ts). Stips: isoProgram.stips.
 // - Merchant use and contact limits repeat /our-assurances (1.3, 1.4, "Your data and your clients").
 // - "Our former online application": the records /apply left in DRAFTS_DB and R2, which the admin
@@ -23,7 +26,7 @@ const overview: Overview = {
     {
       title: 'What we collect from you',
       items: [
-        { icon: Mail, label: 'Name and work email', detail: 'From the onboarding and contact forms, to onboard you and reply.' },
+        { icon: Mail, label: 'Name and email', detail: 'From the onboarding and contact forms, to onboard you and reply.' },
         { icon: IdCard, label: 'SSN or EIN', detail: 'From your W-9, to report the commission we pay you to the IRS.' },
         { icon: BadgeCheck, label: "Driver's license or passport", detail: 'To confirm who you are.' },
         { icon: Landmark, label: 'Bank account', detail: 'From your voided check, to pay your commission by ACH.' },
@@ -58,7 +61,7 @@ const sections: LegalSection[] = [
   {
     heading: 'What we collect from you',
     body: [
-      'The onboarding form: your first name and work email. The contact form: your name, email and message. Both are emailed to our team and are not stored in our database.',
+      'The onboarding form: your first name and email. Unless it is a personal address, we also look up the public website at its domain, and public web search results about that domain, to confirm your firm works in business funding. If it is a personal address, you can also choose to add your LinkedIn profile link. The contact form: your name, email and message. Both forms, and what the lookup found, are emailed to our team and are not stored in our database.',
       "Your onboarding documents: your W-9, which carries your legal name, business name, address, tax classification and SSN or EIN; your driver's license or passport; and a voided check, which carries your bank's routing number and your account number.",
       'Working records: your ISO agreement, the deals you submit, our decisions and commission confirmations, payouts, statements and notices, and our emails and calls with you.',
       'Technical information: when you send a form or reveal one of our contact details, your IP address and browser signals are checked by Cloudflare Turnstile and our rate limits to stop bots and abuse. Our hosting provider keeps logs of these requests, which can include your IP address and browser type.',
@@ -87,7 +90,7 @@ const sections: LegalSection[] = [
   {
     heading: 'How we use it',
     body: [
-      'Onboarding: to confirm who you are and set you up as an ISO.',
+      'Onboarding: to confirm who you are and that your firm works in business funding, and to set you up as an ISO.',
       'Paying you: to credit your deals and renewals, confirm your commission in writing, pay it by ACH, send your statements, and report payments to the IRS.',
       'Underwriting: we use merchant information only to underwrite, fund, service and collect the deal, to comply with the law, and to pay you.',
       'Your merchants: we never use their information to market to them, and never contact them on our own. Before funding, the only call is the verification call, made in your name. After funding, we contact a merchant only to service and collect its funding, or to give notices its agreement or the law requires.',
@@ -99,7 +102,7 @@ const sections: LegalSection[] = [
   {
     heading: 'Who we share it with',
     body: [
-      'Service providers that work on our behalf: Cloudflare (hosting, bot protection and request logs), Resend (email delivery), consumer reporting agencies (for the credit checks merchants authorize), and our bank (to fund deals and pay your commission).',
+      'Service providers that work on our behalf: Cloudflare (hosting, bot protection and request logs), Resend (email delivery), Firecrawl and Tavily (looking up your firm\'s public website when you onboard), consumer reporting agencies (for the credit checks merchants authorize), and our bank (to fund deals and pay your commission).',
       'Not other funders: we fund from our own capital and never shop your files to other funders.',
       'Legal requirements: we may disclose information to comply with applicable laws, regulations, court orders or government requests.',
       'Business transfers: in a merger, acquisition or sale of assets, information may be transferred as part of the transaction, subject to the same privacy commitments.',

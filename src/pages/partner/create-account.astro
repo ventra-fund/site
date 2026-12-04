@@ -1,0 +1,22 @@
+---
+// Stand-in for account creation: the link /api/partner emails a broker once their firm is confirmed
+// lands here. There are no ISO accounts yet, so nothing is created; the page says what happens
+// instead. When accounts exist, this becomes the real sign-up, behind a signed token in that link.
+import PageShell from "@/components/page/PageShell.astro";
+import PageHero from "@/components/page/PageHero.astro";
+import Section from "@/components/page/Section.astro";
+import PillLink from "@/components/page/PillLink.astro";
+---
+
+<PageShell title="Create your account">
+  <PageHero title="Create your ISO account">
+    <p>Account sign-up is on its way. Until it opens, your relationship manager will finish onboarding you by email.</p>
+  </PageHero>
+
+  <Section tone="muted">
+    <div class="flex flex-wrap gap-3">
+      <PillLink href="/contact">Contact us</PillLink>
+      <PillLink href="/new-isos" variant="outline">What to expect</PillLink>
+    </div>
+  </Section>
+</PageShell>

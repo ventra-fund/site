@@ -10,9 +10,9 @@
 		"directory": "./dist",
 		"binding": "ASSETS"
 	},
-	// Per-IP cap on form submissions (/api/contact, /api/partner), read in
+	// Per-IP cap on form submissions (/api/contact, /api/partner and its LinkedIn follow-up), read in
 	// src/lib/server/rate-limit.ts. Two per minute is enough for a visitor to send, say, a contact
-	// message and a partner inquiry back to back; a third within the minute gets a 429. `period` can
+	// message and a partner inquiry back to back, or onboard and then add their LinkedIn; a third within the minute gets a 429. `period` can
 	// only be 10 or 60. `namespace_id` is an arbitrary account-unique id for this counter.
 	"ratelimits": [
 		{

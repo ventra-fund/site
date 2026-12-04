@@ -2,8 +2,8 @@ import { getBinding } from './bindings';
 import { json } from './http';
 
 // Per-IP caps backed by the Workers rate limiting bindings declared in wrangler.jsonc (the
-// limits live there): `FORM_RATE_LIMIT` for the two submit endpoints (/api/contact and
-// /api/partner), `SIGN_RATE_LIMIT` for the signing link's steps and `CONTACT_RATE_LIMIT` for the
+// limits live there): `FORM_RATE_LIMIT` for the submit endpoints (/api/contact, /api/partner and
+// /api/partner/linkedin), `SIGN_RATE_LIMIT` for the signing link's steps and `CONTACT_RATE_LIMIT` for the
 // contact reveal. The binding is permissive and eventually consistent by design (one counter per
 // Cloudflare location), which is plenty to stop a script hammering the inbox while letting a real
 // visitor send, say, a contact message and a partner inquiry back to back. Outside the Worker
