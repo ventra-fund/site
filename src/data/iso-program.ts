@@ -37,6 +37,9 @@ export const isoProgram = {
   /** The volume bonus: extra points, once, on the funding that takes the ISO's funded volume to
    * `bonusAtDollars` (/our-assurances 3.7). */
   bonusPoints: 1,
+  /** Days a merchant stays protected to an ISO that hasn't signed the ISO agreement yet, ending early
+   * if another broker submits the same merchant (/our-assurances 1.7; Nick, 2026-12-04). */
+  unsignedProtectionDays: 30,
   /** Most points an ISO can add to a deal; /our-assurances states it as a contractual term. */
   maxPoints: 14,
   /** The statuses an ISO sees a deal move through. */

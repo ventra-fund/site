@@ -24,7 +24,8 @@ export const sheet: { term: string; gated?: true; values?: string[] }[] = [
   { term: "Max advance", gated: true },
   { term: "Factor rate", gated: true },
   { term: "Commission", values: everyTier(`Up to ${isoProgram.maxPoints} points`) },
-  { term: "Term", gated: true },
+  // Not "Term": an advance has no fixed term, only an estimate of how long remittances run.
+  { term: "Estimated length", gated: true },
   // Minimums, per Nick (2026-12-03).
   { term: "Credit", values: ["620+", "550+", "500+"] },
   { term: "Time in business", values: ["1+ year", "6+ months", "6+ months"] },

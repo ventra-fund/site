@@ -30,7 +30,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "What do I need to onboard?",
-        a: ["Sole props are welcome, so you don't need an LLC or a corporation. Send these documents, all about you rather than your merchant:"],
+        a: ["Sole props are welcome, so you don't need an LLC or a corporation. You can send deals before any paperwork: when your first deal is approved, you finish onboarding by signing our ISO agreement and sending these documents, all about you rather than your merchant:"],
         list: isoProgram.onboardingDocs.map((d) => d.name),
       },
       {
@@ -47,7 +47,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "How do I submit deals?",
-        a: ["Once you're onboarded, send files to your relationship manager. Our online partner portal is on its way; until it launches, your relationship manager handles submissions, status updates and commission questions."],
+        a: [`Send files to your relationship manager or to our submissions inbox, which is on our ISO Contractual Obligations page. You don't have to finish onboarding first, but until you sign our ISO agreement, a merchant you send is yours for ${isoProgram.unsignedProtectionDays} days, or until another broker submits it. Submitting in our partner portal is in progress; until then, your relationship manager handles submissions, status updates and commission questions.`],
       },
     ],
   },
@@ -62,7 +62,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "What paper do you fund?",
-        a: [`B and C paper, from a ${minimumRequirements.creditScore} credit score, ${minimumRequirements.monthlyRevenue} in monthly revenue and ${minimumRequirements.timeInBusiness} in business. Minimums vary by product; see the deal guidelines for the full picture.`],
+        a: [`Mainly B and C paper, and we take A paper too. Minimums start at a ${minimumRequirements.creditScore} credit score, ${minimumRequirements.monthlyRevenue} in monthly revenue and ${minimumRequirements.timeInBusiness} in business, and vary by paper grade and product; see the deal guidelines for the full picture.`],
       },
       {
         q: "Do you fund merchants with open positions?",
@@ -151,7 +151,7 @@ export const faqGroups: FaqGroup[] = [
         q: "What are the pros and cons for the merchant?",
         a: ["Consolidation simplifies, but compare the totals carefully."],
         pros: ["One payment instead of several", "Often a lower blended cost", "Can free up daily cash flow"],
-        cons: ["A longer term can raise total cost", "Requires at least a year in business", "Not every existing position can be paid off"],
+        cons: ["A longer payback can raise total cost", "Requires at least a year in business", "Not every existing position can be paid off"],
       },
     ],
   },

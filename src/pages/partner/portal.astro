@@ -9,11 +9,15 @@ import { Input } from "@/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog";
 import { userHasPassword } from "@/lib/server/auth";
 import { formatUsPhone, PASSWORD_MAX_LENGTH } from "@/lib/partner-account";
+import { contactValue } from "@/lib/contact/values";
 
 export const prerender = false;
 
 const { user } = Astro.locals.partnerSession!;
 if (!(await userHasPassword(user.id))) return Astro.redirect("/partner/setup");
+
+// Shown as is: only signed-in partners get this page, so it needs no anti-scrape reveal.
+const submissions = contactValue("submissions");
 
 const rows = [
   { label: "Email", value: user.email },
@@ -26,7 +30,10 @@ const unfinished = !user.twoFactorEnabled || !user.phone;
 
 <PortalFrame title="Partner portal" heading={user.name ? `Welcome, ${user.name}` : "Welcome"}>
   <div data-portal class="flex flex-col gap-8">
-    <p class="text-muted-foreground">Your ISO account is set up. Submitting deals here is on its way. Until then, send deals to your relationship manager.</p>
+    <p class="text-muted-foreground">
+      Your ISO account is set up. Send deals to your relationship manager{submissions ? <> or to <a href={submissions.href} class="font-medium text-foreground underline underline-offset-4 hover:no-underline">{submissions.display}</a></> : null}.
+      You don't need to finish onboarding first: the paperwork comes once a deal is approved. Submitting deals here is in progress.
+    </p>
 
     <dl class="flex flex-col divide-y divide-border border-y border-border text-sm">
       {rows.map((r) => (

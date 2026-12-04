@@ -1,0 +1,16 @@
+---
+// Stands in for a figure we don't publish (max advance, factor rate, estimated length): it'll show once the ISO
+// verifies its firm by email. That isn't built yet, so the link goes to the onboarding form. Used on
+// /guidelines, /capital and each product page; keep it out of anything that is itself a link.
+import { Lock } from "@lucide/astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<a href="/partner" class:list={["inline-flex items-center gap-2 font-medium text-foreground underline underline-offset-4 hover:no-underline", className]}>
+  <Lock class="size-4 shrink-0" aria-hidden="true" />Verify firm via email to see
+</a>

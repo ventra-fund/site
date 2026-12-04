@@ -39,7 +39,7 @@ const others = productPages.filter((p) => p.slug !== page.slug);
     <FeatureTiles
       items={[
         { icon: CalendarSync, title: "Repayment", text: product.repayment },
-        { icon: ChartNoAxesCombined, title: "Amount", text: product.amount },
+        { icon: ChartNoAxesCombined, title: "Max advance" },
         { icon: Timer, title: "Time to fund", text: product.timeToFund },
       ]}
     />
@@ -105,7 +105,7 @@ const others = productPages.filter((p) => p.slug !== page.slug);
           <a href={`/capital/${o.slug}`} class="flex h-full flex-col gap-2 border border-border bg-card p-6 transition-colors hover:border-foreground">
             <span class="text-sm text-muted-foreground">{o.product.category}</span>
             <span class="text-lg font-bold text-foreground">{o.product.title}</span>
-            <span class="text-sm text-muted-foreground">{o.product.amount}</span>
+            <span class="text-sm text-muted-foreground">Time to fund: {o.product.timeToFund}</span>
           </a>
         </li>
       ))}

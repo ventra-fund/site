@@ -34,8 +34,8 @@ export const partnerPrograms: PartnerProgram[] = [
       { title: "No volume minimum", text: `Send one deal a month or fifty, and earn ${volumeBonus}.` },
     ],
     steps: [
-      { title: "Onboard", text: "Fill in the short form and take a call with your relationship manager." },
-      { title: "Submit deals", text: `Send the file with ${isoProgram.stips.length} stips. Automated pre-approval checks come back fast.` },
+      { title: "Onboard", text: "Fill in the short form. You can send deals right away, and your relationship manager calls you back." },
+      { title: "Submit deals", text: `Send the file with ${isoProgram.stips.length} stips, no paperwork first. Automated pre-approval checks come back fast, and you finish onboarding once your first deal is approved.` },
       { title: "Track every step", text: `${isoProgram.dealSteps.join(", ")}: you hear from us at each one.` },
       { title: "Get paid", text: `Commission runs every ${dayList(isoProgram.commissionDays)} on funded deals, and again on every renewal.` },
     ],

@@ -1,12 +1,11 @@
+// No max advance or estimated length here: like the factor rates on /guidelines, they aren't
+// published, and the pages show VerifyFirmLink in their place.
 export interface FundingProduct {
   title: string;
   category: string;
   description: string;
   bestFor: string;
-  amountLabel: string;
-  amount: string;
   timeToFund: string;
-  termLength: string;
   repayment: string;
   requirements: {
     creditScore: string;
@@ -21,14 +20,12 @@ export const fundingProducts: FundingProduct[] = [
     category: "Working Capital",
     description: "Your merchant gets a lump sum and remits a small share of daily deposits. Remittances ease off in slow weeks and pick up when business is busy.",
     bestFor: "Seasonal and high card-volume merchants",
-    amountLabel: "Funding Amount",
-    amount: "$5K – $1M",
     timeToFund: "As fast as 24 hrs",
-    termLength: "3 – 18 months",
     repayment: "% of daily sales",
     requirements: {
-      creditScore: "450",
-      monthlyRevenue: "$5k+",
+      // The C paper minimums on /guidelines (guidelines.ts).
+      creditScore: "500",
+      monthlyRevenue: "$10k+",
       timeInBusiness: "6+ months",
     },
   },
@@ -37,10 +34,7 @@ export const fundingProducts: FundingProduct[] = [
     category: "Stacked Positions",
     description: "One new advance that pays off your merchant's open positions. They make a single remittance, usually at a lower combined cost.",
     bestFor: "Merchants carrying two or more open positions",
-    amountLabel: "Funding Amount",
-    amount: "$25K – $2M",
     timeToFund: "2 – 4 days",
-    termLength: "6 – 36 months",
     repayment: "Single remittance",
     requirements: {
       creditScore: "500",

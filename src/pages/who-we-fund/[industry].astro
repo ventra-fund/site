@@ -50,7 +50,7 @@ const recommended = industry.products.map((slug) => {
             <span class="text-sm text-muted-foreground">{p.product.category}</span>
             <span class="text-xl font-bold text-foreground">{p.product.title}</span>
             <span class="text-base text-muted-foreground">Best for {p.product.bestFor.toLowerCase()}.</span>
-            <span class="mt-auto pt-2 text-sm font-semibold text-foreground">{p.product.amountLabel}: {p.product.amount}</span>
+            <span class="mt-auto pt-2 text-sm font-semibold text-foreground">Time to fund: {p.product.timeToFund}</span>
           </a>
         </li>
       ))}

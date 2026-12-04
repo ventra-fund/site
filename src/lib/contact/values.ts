@@ -1,6 +1,6 @@
 // SERVER ONLY. Resolves the actual contact details for the reveal endpoint (src/pages/api/contact/
-// reveal.ts) and nothing else: never import this from a client script, a component, or a prerendered
-// page. The values are not in the repo: `CONTACT_PHONE` and the `CONTACT_*_EMAIL` addresses are secrets in
+// reveal.ts) and for pages only signed-in partners reach (the on-demand /partner/portal): never import
+// this from a client script, a component, or a prerendered page. The values are not in the repo: `CONTACT_PHONE` and the `CONTACT_*_EMAIL` addresses are secrets in
 // `.env` / `.dev.vars` locally and Worker secrets in production (`wrangler secret put <NAME>`).
 // `pnpm check:contact` fails if a configured value turns up in a committable file or in the build
 // output.

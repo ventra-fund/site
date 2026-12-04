@@ -18,10 +18,10 @@ import { dayList, isoProgram, underwriterAvailability } from "@/data/iso-program
     <NumberedGrid
       columns={4}
       items={[
-        { title: "Onboard", text: "Fill in the onboarding form. Your relationship manager calls you, walks through our guidelines and sets you up to submit." },
-        { title: "Submit the file", text: "Send the merchant's file with the stips below. Automated checks on industry type and position stack give you a quick pre-approval." },
+        { title: "Onboard", text: "Fill in the onboarding form. Once we confirm your firm, you can send deals right away, and your relationship manager calls you back to walk through our guidelines." },
+        { title: "Submit the file", text: "Send the merchant's file with the stips below, before any onboarding paperwork. Automated checks on industry type and position stack give you a quick pre-approval." },
         { title: "Underwriting", text: "A person underwrites every file. If it's a decline, you get the reason, the merchant stays yours, and you can push back if we got something wrong." },
-        { title: "Funded and paid", text: `Once the merchant signs, we fund. Commission runs every ${dayList(isoProgram.commissionDays)}.` },
+        { title: "Funded and paid", text: `On your first approved deal, you finish onboarding: our ISO agreement and ${isoProgram.onboardingDocs.length} documents. Once the merchant signs, we fund. Commission runs every ${dayList(isoProgram.commissionDays)}.` },
       ]}
     />
   </Section>

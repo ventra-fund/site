@@ -8,13 +8,20 @@ import Landmark from '@lucide/astro/icons/landmark';
 import Receipt from '@lucide/astro/icons/receipt';
 import FileText from '@lucide/astro/icons/file-text';
 import ClipboardList from '@lucide/astro/icons/clipboard-list';
+import KeyRound from '@lucide/astro/icons/key-round';
 
 // Written for ISOs (the site is ISO-only): what we hold about the ISO, and about the merchants whose
 // files it sends us. Keep it in step with the code and the program:
-// - The forms: /api/partner and /api/contact email the team through Resend and store nothing.
-//   /api/partner also looks up the firm at a non-personal email's domain through Firecrawl and Tavily
-//   (src/lib/server/firm-research.ts). After a personal email, /api/partner/linkedin emails the team
-//   the LinkedIn link the ISO chooses to add.
+// - The forms: /api/partner and /api/contact email the team through Resend. /api/partner also looks
+//   up the firm at a non-personal email's domain through Firecrawl and Tavily
+//   (src/lib/server/firm-research.ts); when that confirms the firm, the account link stores the first
+//   name and email in AUTH_DB. After a personal email, /api/partner/linkedin emails the team the
+//   LinkedIn link the ISO chooses to add.
+// - Partner accounts (src/lib/server/auth.ts, migrations/0002): password as a peppered PBKDF2 hash
+//   (password-hash.ts), the authenticator secret and backup codes encrypted by Better Auth's twoFactor
+//   plugin, the best number to call (also emailed to the team), sessions with IP and user agent
+//   (a day, slid hourly), D1 rate-limit counters keyed by IP. Delete account (/partner/portal)
+//   cascades through all of it and emails the team a notice.
 // - Onboarding documents: isoProgram.onboardingDocs (src/data/iso-program.ts). Stips: isoProgram.stips.
 // - Merchant use and contact limits repeat /our-assurances (1.3, 1.4, "Your data and your clients").
 // - "Our former online application": the records /apply left in DRAFTS_DB and R2, which the admin
@@ -27,6 +34,7 @@ const overview: Overview = {
       title: 'What we collect from you',
       items: [
         { icon: Mail, label: 'Name and email', detail: 'From the onboarding and contact forms, to onboard you and reply.' },
+        { icon: KeyRound, label: 'Your partner account', detail: 'Your sign-in details and best number to call, to let you into the portal.' },
         { icon: IdCard, label: 'SSN or EIN', detail: 'From your W-9, to report the commission we pay you to the IRS.' },
         { icon: BadgeCheck, label: "Driver's license or passport", detail: 'To confirm who you are.' },
         { icon: Landmark, label: 'Bank account', detail: 'From your voided check, to pay your commission by ACH.' },
@@ -61,10 +69,11 @@ const sections: LegalSection[] = [
   {
     heading: 'What we collect from you',
     body: [
-      'The onboarding form: your first name and email. Unless it is a personal address, we also look up the public website at its domain, and public web search results about that domain, to confirm your firm works in business funding. If it is a personal address, you can also choose to add your LinkedIn profile link. The contact form: your name, email and message. Both forms, and what the lookup found, are emailed to our team and are not stored in our database.',
+      'The onboarding form: your first name and email. Unless it is a personal address, we also look up the public website at its domain, and public web search results about that domain, to confirm your firm works in business funding. If it is a personal address, you can also choose to add your LinkedIn profile link. The contact form: your name, email and message. Both forms, and what the lookup found, are emailed to our team. When the lookup confirms your firm, we also store your first name and email to send you a link that creates your partner account; otherwise neither form is stored in our database.',
+      'Your partner account: your first name and email; your password, stored only as a one-way hash we cannot read back; if you turn on an authenticator app, its secret key and your backup codes, stored encrypted; and, if you add it, your best number to call, which we also email to our team. Each time you sign in, we record the time, your IP address and your browser, and a cookie keeps you signed in for up to a day.',
       "Your onboarding documents: your W-9, which carries your legal name, business name, address, tax classification and SSN or EIN; your driver's license or passport; and a voided check, which carries your bank's routing number and your account number.",
       'Working records: your ISO agreement, the deals you submit, our decisions and commission confirmations, payouts, statements and notices, and our emails and calls with you.',
-      'Technical information: when you send a form or reveal one of our contact details, your IP address and browser signals are checked by Cloudflare Turnstile and our rate limits to stop bots and abuse. Our hosting provider keeps logs of these requests, which can include your IP address and browser type.',
+      'Technical information: when you send a form, sign in or reveal one of our contact details, your IP address and browser signals are checked by Cloudflare Turnstile and our rate limits to stop bots and abuse. The rate limits keep short-lived counts of requests by IP address. Our hosting provider keeps logs of these requests, which can include your IP address and browser type.',
     ],
   },
   {
@@ -91,6 +100,7 @@ const sections: LegalSection[] = [
     heading: 'How we use it',
     body: [
       'Onboarding: to confirm who you are and that your firm works in business funding, and to set you up as an ISO.',
+      'Your partner account: to sign you in, keep the account secure, and let your relationship manager call you on the number you choose.',
       'Paying you: to credit your deals and renewals, confirm your commission in writing, pay it by ACH, send your statements, and report payments to the IRS.',
       'Underwriting: we use merchant information only to underwrite, fund, service and collect the deal, to comply with the law, and to pay you.',
       'Your merchants: we never use their information to market to them, and never contact them on our own. Before funding, the only call is the verification call, made in your name. After funding, we contact a merchant only to service and collect its funding, or to give notices its agreement or the law requires.',
@@ -112,6 +122,7 @@ const sections: LegalSection[] = [
     heading: 'How long we keep it',
     body: [
       'Onboarding and contact form messages stay in our team mailbox.',
+      'Your partner account: until you delete it, or ask us to. An account link works for 48 hours. Deleting your account removes your sign-in details, authenticator app, best number and sign-in records at once; the emails our team already received, including a note that you deleted your account, stay in our team mailbox.',
       'Your onboarding documents, ISO agreement and commission records: for as long as we work together, and afterward for as long as tax and recordkeeping laws require. Your commission and renewal rights can outlast our agreement, so we keep the records that support them.',
       'Merchant files: at least 12 months after our decision on a deal we did not fund. For a funded deal, at least 7 years after the final payment, or longer where the law requires.',
       'You may ask us to delete your data at any time. Where the law requires us to keep certain records, we will delete what we can and tell you what we must keep.',
@@ -131,7 +142,7 @@ const sections: LegalSection[] = [
     body: [
       'Access: you may request a copy of the personal information we hold about you.',
       'Correction: you may request correction of inaccurate or incomplete information.',
-      'Deletion: you may request deletion of your data. Where we must retain certain records by law, we will delete what we can.',
+      'Deletion: you can delete your partner account yourself in the portal, and you may request deletion of the rest of your data. Where we must retain certain records by law, we will delete what we can.',
       'Merchants: if a broker sent us your file, you may contact us directly about your information, or go through your broker.',
       'State-specific rights: if you are a resident of California (CCPA/CPRA), Virginia (VCDPA), Colorado (CPA), Connecticut (CTDPA), Utah (UCPA), or another state with a comprehensive privacy law, you may have additional rights, including access, correction, deletion, non-discrimination for exercising your rights, and the right to appeal a denial of a request.',
       'Do Not Sell/Share: we do not sell personal information, and we do not share it for cross-context behavioral advertising.',

@@ -12,7 +12,6 @@
 // - 1.5 Another ISO submits the same merchant: open decision in the draft.
 // - 3.4 Payout timing: taken from the earlier Ventra draft, to confirm.
 // - 4.1 Standard-funding clawback window: confirm "whichever ends first".
-// - Who we are: formation state (the earlier draft says New York), registration number, address.
 import PageShell from "@/components/page/PageShell.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import Section from "@/components/page/Section.astro";
@@ -24,7 +23,7 @@ import ContactReveal from "@/components/ContactReveal.astro";
 import type { Faq } from "@/data/faqs";
 import { bonusPointsText, dayList, isoProgram, volumeBonus } from "@/data/iso-program";
 
-const { maxPoints, renewAtPercent, commissionDays, bonusAtDollars } = isoProgram;
+const { maxPoints, renewAtPercent, commissionDays, bonusAtDollars, unsignedProtectionDays } = isoProgram;
 const bonusAtFull = `$${bonusAtDollars.toLocaleString("en-US")}`;
 
 /** Bump both, and add a row to `versions`, on every change to the terms. */
@@ -34,8 +33,9 @@ const updated = effective;
 
 const versions = [{ version, date: effective.label, change: "First published" }];
 
-// TODO: confirm with Ventra Fund LLC's formation documents. Unknowns stay visible until filled in.
-const entity = { state: "New York", registration: "[registration no.]", address: "[principal address]" };
+// From the NY Department of State entity record (domestic LLC, filed 2026-07-27). No address on purpose:
+// the only one on record is the member's home, kept off the site (Nick, 2026-12-04).
+const entity = { state: "New York", registration: "NY DOS ID 7976030" };
 
 const clauseId = (n: string) => `clause-${n.replace(".", "-")}`;
 
@@ -44,7 +44,7 @@ const commitments = [
   { text: "Every merchant you submit stays yours, funded or declined, with no time limit.", clause: "1.1" },
   { text: "We never market to your merchants or contact them on our own. The verification call is made in your name.", clause: "1.3" },
   { text: "You earn the same commission on every renewal, with no time limit.", clause: "2.1" },
-  { text: `We pay up to ${maxPoints} points, and we confirm your commission in writing before funding.`, clause: "3.1" },
+  { text: `You add up to ${maxPoints} points on any deal, and we confirm your commission in writing before funding.`, clause: "3.1" },
   { text: "A confirmed commission is never reduced afterward.", clause: "3.3" },
   { text: "Commissions are reversed only for the specific events listed on this page.", clause: "4.1" },
   { text: "We never ACH-debit your account to recover a commission.", clause: "4.5" },
@@ -77,7 +77,7 @@ const parts: Part[] = [
     id: "merchant-protection",
     title: "Merchant protection",
     clauses: [
-      { n: "1.1", title: "Every merchant stays yours", body: ["A merchant is protected to you from your complete submission, with no time limit. Protection applies whether we fund the merchant, decline it, or haven't acted yet, and it doesn't end when a funded merchant pays off."] },
+      { n: "1.1", title: "Every merchant stays yours", body: ["A merchant is protected to you from your complete submission, with no time limit. Protection applies whether we fund the merchant, decline it, or haven't acted yet, and it doesn't end when a funded merchant pays off. A merchant you submit before you sign our ISO agreement is covered by 1.7 instead."] },
       { n: "1.2", title: "No circumvention", body: ["Ventra will not solicit or fund a merchant protected to you except through you. This covers our employees, affiliates, and other sales agents. If we fund a protected merchant through anyone else, we owe you the commission you would have earned."] },
       // Open: after funding, contact is kept to running the deal. The home page says "never contact
       // them on our own"; a funder still has to collect and give the notices the law requires.
@@ -91,8 +91,17 @@ const parts: Part[] = [
       },
       { n: "1.4", title: "Your file stays with us", body: ["We never shop your file to other funders, and it never leaves our team."] },
       // Open decision in the draft: the outside advice did not settle this one.
-      { n: "1.5", title: "Another ISO submits the same merchant", body: ["A later submission by another ISO does not move protection away from you. Protection moves only if the merchant signs a broker-of-record letter naming another ISO. We will e-mail you a copy within 2 business days of receiving it."] },
+      { n: "1.5", title: "Another ISO submits the same merchant", body: ["A later submission by another ISO does not move protection away from you, except under 1.7 before you sign. Protection moves only if the merchant signs a broker-of-record letter naming another ISO. We will e-mail you a copy within 2 business days of receiving it."] },
       { n: "1.6", title: "A merchant changes brokers", body: ["A broker-of-record change affects only fundings after the change. It never reduces commission you earned before it."] },
+      // Nick, 2026-12-04: ISOs may submit before onboarding, but an unsigned submission is theirs for
+      // 30 days only, and exclusivity ends if another broker submits the merchant. The last sentence
+      // (signing in time makes it a 1.1 merchant) is Claude's reading, so the deal that brings an ISO
+      // to sign stays theirs.
+      {
+        n: "1.7",
+        title: "Deals you send before signing",
+        body: [`Before you sign our ISO agreement, a merchant you submit is protected to you for ${unsignedProtectionDays} days from your complete submission. That protection ends early if another broker submits the same merchant. If you sign while it is still running, the merchant is protected to you under 1.1 from then on.`],
+      },
     ],
   },
   {
@@ -109,7 +118,7 @@ const parts: Part[] = [
     id: "commission",
     title: "Commission",
     clauses: [
-      { n: "3.1", title: `Up to ${maxPoints} points`, body: [`Ventra pays up to ${maxPoints} points per funding, plus the volume bonus in 3.7. The points on a given deal depend on the paper grade and factor rate we approve. Buy rates and pricing are shared privately with each approval, not published here.`] },
+      { n: "3.1", title: `Up to ${maxPoints} points`, body: [`You choose the points on each funding, up to ${maxPoints}, on any deal we approve, plus the volume bonus in 3.7. Buy rates and pricing are shared privately with each approval, not published here.`] },
       { n: "3.2", title: "Written confirmation before funding", body: ["Before each deal funds, we e-mail you the paper grade, factor rate, and your commission in points and in dollars. That e-mail is your commission record."] },
       { n: "3.3", title: "No retroactive cuts", body: ["A confirmed commission is never reduced, except through a clawback under section 4. Changes to our general commission schedule take effect after 10 days' e-mail notice and apply only to submissions made after that date."] },
       // To confirm: taken from the earlier Ventra draft. The table assumes Monday and Wednesday payouts.
@@ -150,14 +159,18 @@ const parts: Part[] = [
         n: "4.1",
         title: "The complete list",
         body: [
-          "Ventra may reverse a paid commission only for these four events. Nothing else, including a merchant's later business problems, creates a clawback.",
+          // "four" again once the Reverse Consolidation row below is restored.
+          "Ventra may reverse a paid commission only for these three events. Nothing else, including a merchant's later business problems, creates a clawback.",
           {
             table: {
               head: ["Event", "Window"],
               rows: [
                 // To confirm: "whichever ends first".
                 ["Merchant defaults on a standard funding", "Within 30 days of funding, or before 20% of the Purchased Amount is collected, whichever ends first"],
-                ["Merchant defaults on a Reverse Consolidation", "Within 60 days of funding"],
+                // Reverse Consolidations (RCs) are coming but not advertised yet (Nick, 2026-12-04).
+                // Restore this row, "four events" above and the RC clause in the FAQ's clawback answer
+                // when they are:
+                // ["Merchant defaults on a Reverse Consolidation", "Within 60 days of funding"],
                 ["The ISO or its staff submitted documents they knew were false or altered", "Any time"],
                 ["The ISO caused the default, for example by stacking the merchant or steering it to debt settlement", "Any time"],
               ],
@@ -219,12 +232,15 @@ const parts: Part[] = [
 
 const faqs: Faq[] = [
   { q: "Can Ventra go around me to fund a merchant I submitted?", a: ["No. Every merchant you submit stays yours, funded or declined, with no time limit. If we fund a protected merchant through anyone else, we still owe you the commission."] },
+  { q: "Are deals I send before signing protected?", a: [`For ${unsignedProtectionDays} days from your complete submission, unless another broker submits the same merchant in that time. Sign our ISO agreement while the ${unsignedProtectionDays} days are running and the merchant stays yours with no time limit, like any other.`] },
   { q: "Will Ventra contact my merchant?", a: ["Never to market to them, and never on our own. Before funding, the only call is the verification call, made in your name. After funding, we contact the merchant only to service and collect that funding."] },
   { q: "Do I get paid on renewals?", a: ["Yes. Every renewal of a merchant you originated is credited to you at the same commission as the first funding, on net new funds, with no time limit."] },
   { q: "What is the maximum commission?", a: [`Up to ${maxPoints} points (${maxPoints}% of the funded amount), plus ${volumeBonus}. The exact points are confirmed by e-mail before each deal funds.`] },
   { q: "Does Ventra publish its buy rates?", a: ["No. Buy rates and pricing are shared privately with each approval."] },
   { q: "Can Ventra lower a commission after confirming it?", a: ["No. A confirmed commission is never reduced, except for a clawback event listed in section 4."] },
-  { q: "When can Ventra claw back a commission?", a: ["Only for the four events in section 4.1: an early default inside the stated window, an early Reverse Consolidation default, ISO document fraud, or an ISO-caused default."] },
+  // With RCs (see 4.1): "Only for the four events in section 4.1: an early default inside the stated
+  // window, an early Reverse Consolidation default, ISO document fraud, or an ISO-caused default."
+  { q: "When can Ventra claw back a commission?", a: ["Only for the three events in section 4.1: an early default inside the stated window, ISO document fraud, or an ISO-caused default."] },
   { q: "Will Ventra debit my bank account?", a: ["No. Recovery is only by offset or an agreed repayment plan."] },
   { q: "What happens if our agreement ends?", a: ["Without cause, you keep earned commissions, protection on every merchant you submitted, and renewal commissions on the merchants you originated."] },
   { q: "Where are these terms in my contract?", a: ["In the ISO Contractual Commitments Schedule, which every Ventra ISO agreement incorporates."] },
@@ -267,11 +283,11 @@ const link = "font-medium text-foreground underline underline-offset-4";
       <div class="flex flex-col gap-10">
         <div class="flex flex-col gap-3">
           <h2 class={h2}>Who we are</h2>
-          <p class="text-base text-muted-foreground">Ventra Fund LLC, a {entity.state} limited liability company, {entity.registration}, {entity.address}. Ventra funds merchants directly from its own capital and does not broker deals to other funders. It has no sales floor: every deal it funds comes from an ISO.</p>
+          <p class="text-base text-muted-foreground">Ventra Fund LLC, a {entity.state} limited liability company ({entity.registration}). Ventra funds merchants directly from its own capital and does not broker deals to other funders. It has no sales floor: every deal it funds comes from an ISO.</p>
         </div>
         <div class="flex flex-col gap-3">
           <h2 class={h2}>How this page binds us</h2>
-          <p class="text-base text-muted-foreground">Every Ventra ISO agreement incorporates the ISO Contractual Commitments Schedule, which states these terms word for word. The version of the Schedule in effect when you sign applies to you. A later version applies only if you accept it in writing, unless it only improves your terms. If an individual agreement gives you better terms than this page, your agreement controls.</p>
+          <p class="text-base text-muted-foreground">Every Ventra ISO agreement incorporates the ISO Contractual Commitments Schedule, which states these terms word for word. Before you sign, clause 1.7 is our commitment on the deals you send. The version of the Schedule in effect when you sign applies to you. A later version applies only if you accept it in writing, unless it only improves your terms. If an individual agreement gives you better terms than this page, your agreement controls.</p>
         </div>
       </div>
       <div class="flex flex-col gap-3">
