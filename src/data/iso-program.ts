@@ -1,8 +1,5 @@
 // The ISO program's terms, in one place: the home page, the Why us pages, the FAQ and the footer all
 // read them from here, so a change shows up everywhere at once.
-//
-// Starting point: Main Capital's ISO program (the sister site). Confirm each figure for Ventra Fund
-// before launch; the submission list in particular is a placeholder.
 
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 export type Day = (typeof DAYS)[number];
@@ -40,13 +37,11 @@ export const isoProgram = {
   /** The volume bonus: extra points, once, on the funding that takes the ISO's funded volume to
    * `bonusAtDollars` (/our-assurances 3.7). */
   bonusPoints: 1,
-  /** Most points an ISO can add to a deal. 14 confirmed for Ventra (ISO Contractual Obligations
-   * draft, 2026-11-27); /our-assurances states it as a contractual term. */
+  /** Most points an ISO can add to a deal; /our-assurances states it as a contractual term. */
   maxPoints: 14,
   /** The statuses an ISO sees a deal move through. */
   dealSteps: ["Received", "Approved", "Contract sent", "Signed", "Funded"],
-  /** The file itself, sent with every deal before the stips. Placeholder: confirm the application and
-   * the number of statement months (copied from Main Capital). */
+  /** The file itself, sent with every deal before the stips. */
   submission: [
     "Signed application",
     "Last 3 months of business bank statements, plus month-to-date",
