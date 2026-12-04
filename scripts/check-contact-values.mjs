@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ENV_FILES = ['.env', '.dev.vars', ...readdirSync('.').filter((f) => /^\.env\..+/.test(f) && f !== '.env.example')];
-const VARS = ['CONTACT_PHONE', 'CONTACT_CAREERS_EMAIL', 'CONTACT_PARTNERS_EMAIL', 'CONTACT_SUBMISSIONS_EMAIL'];
+const VARS = ['CONTACT_PHONE', 'CONTACT_PARTNERS_EMAIL', 'CONTACT_SUBMISSIONS_EMAIL'];
 const VALUES_FILE = 'src/lib/contact/values.ts';
 const IMPORTERS = ['src/pages/api/contact/reveal.ts'];
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|pdf|zip)$/i;

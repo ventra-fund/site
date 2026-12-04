@@ -5,9 +5,8 @@
 // rates: talk about points, total cost, advance and financing, never "loan" for what we offer. Program terms (stips,
 // commission days, renewal threshold, points cap) come from iso-program.ts and product figures from
 // funding-products.ts, so an article can't drift from the rest of the site.
-import { photos, type Photo } from "@/data/photos";
 import { fundingProducts, minimumRequirements, productSlug } from "@/data/funding-products";
-import { dayList, isoProgram, underwriterAvailability } from "@/data/iso-program";
+import { dayList, isoProgram, underwriterAvailability, volumeBonus } from "@/data/iso-program";
 
 export type ArticleCategory = "Submitting Deals" | "Underwriting";
 
@@ -27,7 +26,6 @@ export interface Article {
   excerpt: string;
   category: ArticleCategory;
   date: string;
-  image: Photo;
   /** Article body, rendered top to bottom. Paragraph and list text may contain inline <a> and <strong>. */
   body: ArticleBlock[];
   /** FAQ section rendered under the body, as plain text; good for search result richness. */
@@ -38,13 +36,13 @@ export const articleCategories: ArticleCategory[] = ["Submitting Deals", "Underw
 
 // ---- figures the articles quote ----
 
-const { commissionDays, renewAtPercent, bonusAt, maxPoints, stips, dealSteps } = isoProgram;
+const { commissionDays, renewAtPercent, maxPoints, submission, stips, dealSteps } = isoProgram;
 
 const consolidation = fundingProducts.find((p) => productSlug(p) === "consolidations");
 if (!consolidation) throw new Error("articles.ts: no Consolidations product in funding-products.ts");
 
-const statementStip = stips.find((s) => /statement/i.test(s));
-if (!statementStip) throw new Error("articles.ts: no bank statement stip in iso-program.ts");
+const statementStip = submission.find((s) => /statement/i.test(s));
+if (!statementStip) throw new Error("articles.ts: no bank statements in the submission list in iso-program.ts");
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const joinAnd = (items: string[]) =>
@@ -64,12 +62,11 @@ export const articles: Article[] = [
     excerpt: "What a clean submission looks like, the stips we ask for, and the small gaps that slow a file down.",
     category: "Submitting Deals",
     date: "2026-11-18",
-    image: photos.requirementsChecklist,
     body: [
       { type: "p", text: "Most delays on a deal have nothing to do with the merchant's numbers. They come from a file that arrives in pieces: a missing month, a license that doesn't match the application, a statement with half its pages. Send a complete file once and an underwriter can work it straight through." },
       { type: "h2", text: "What a complete submission includes" },
       { type: "p", text: "Every deal needs the same short list:" },
-      { type: "list", items: stips },
+      { type: "list", items: [...submission, ...stips] },
       { type: "p", text: "Send everything together, in one email. A file that comes in over three messages gets reviewed three times." },
       { type: "h2", text: "Check the file before you send it" },
       { type: "list", items: [
@@ -88,7 +85,7 @@ export const articles: Article[] = [
     faq: [
       { q: "Do I need to send everything before you start?", a: "A complete file gets the fastest answer. If something is missing, send what you have and tell us what's coming; we'll flag anything else we need." },
       { q: "Who talks to the merchant?", a: "You do. We never contact your merchant on our own, funded or declined; the only call they get is a verification call made in your name." },
-      { q: "What are your minimums?", a: `Our lowest minimums are ${minimumRequirements.timeInBusiness} in business, ${minimumRequirements.monthlyRevenue} in monthly revenue and a credit score of ${minimumRequirements.creditScore}. They vary by product; the Who we fund page lists industries and requirements.` },
+      { q: "What are your minimums?", a: `Our lowest minimums are ${minimumRequirements.timeInBusiness} in business, ${minimumRequirements.monthlyRevenue} in monthly revenue and a credit score of ${minimumRequirements.creditScore}. They vary by product; the deal guidelines page covers the rest.` },
     ],
   },
   {
@@ -97,7 +94,6 @@ export const articles: Article[] = [
     excerpt: "What we look for in a merchant's statements, and how to spot the issues before you submit.",
     category: "Underwriting",
     date: "2026-11-04",
-    image: photos.receiptsCalculator,
     body: [
       { type: "p", text: "Bank statements decide most deals. The application tells us what the merchant says; the statements show what the business does. Read them the way an underwriter will and you'll know which deals are worth sending, and how to set your merchant's expectations." },
       { type: "h2", text: "Start with true revenue" },
@@ -124,7 +120,7 @@ export const articles: Article[] = [
     ],
     faq: [
       { q: "Do you need the statements as PDFs?", a: "Yes: complete PDFs downloaded from the bank, every page. Screenshots, spreadsheets and edited files can't be verified." },
-      { q: "How many months do you look at?", a: `Our stips ask for: ${lowerFirst(statementStip)}. That's enough to see the trend and the current month.` },
+      { q: "How many months do you look at?", a: `Every submission includes the ${lowerFirst(statementStip)}. That's enough to see the trend and the current month.` },
       { q: "Does a low credit score sink a deal?", a: `Not on its own. We lead with revenue and cash flow, and some products consider scores from ${minimumRequirements.creditScore}.` },
     ],
   },
@@ -134,7 +130,6 @@ export const articles: Article[] = [
     excerpt: "A merchant with open advances isn't an automatic decline. Here's how we decide, and when a consolidation is the better deal.",
     category: "Underwriting",
     date: "2026-10-21",
-    image: photos.consolidation,
     body: [
       { type: "p", text: "Plenty of good merchants already carry an advance or two. A second or third position is not an automatic decline. The question is simple: can the business carry one more payment without running out of cash?" },
       { type: "h2", text: "What we check first" },
@@ -164,7 +159,6 @@ export const articles: Article[] = [
     excerpt: `Your merchant can renew at ${renewAtPercent}% paid in, and every renewal is credited to you at the same commission.`,
     category: "Submitting Deals",
     date: "2026-10-07",
-    image: photos.ownerLaptopCelebrating,
     body: [
       { type: "p", text: "The first funding is the hardest deal to close. A merchant who pays well and needs capital again is the easiest. Renewals are where a book of business starts to compound, so here's exactly how they work with us." },
       { type: "h2", text: "When a merchant can renew" },
@@ -192,14 +186,13 @@ export const articles: Article[] = [
     excerpt: "How points become your commission, when you get paid, and how to walk a merchant through the total cost.",
     category: "Submitting Deals",
     date: "2026-09-23",
-    image: photos.formsAndLaptop,
     body: [
       { type: "p", text: "Your commission comes from the points you add to a deal. Here's how the pieces fit." },
       { type: "h2", text: "Points" },
       { type: "p", text: `You can add up to ${maxPoints} points on any deal. Each point earns you 1% of the funded amount, and it's built into the merchant's total cost.` },
       { type: "p", text: `Say you add ${examplePoints} points to a ${dollars(exampleFunded)} advance. Your commission is ${dollars((exampleFunded * examplePoints) / 100)}, and the merchant sees the full cost, points included, in dollars before signing.` },
       { type: "h2", text: "When you get paid" },
-      { type: "p", text: `Commission runs every ${dayList(commissionDays)} on funded deals. There's no volume minimum to work with us, and funded volume earns a bonus at ${bonusAt}.` },
+      { type: "p", text: `Commission runs every ${dayList(commissionDays)} on funded deals. There's no volume minimum to work with us, and you earn ${volumeBonus}.` },
       { type: "p", text: "Renewals pay too: every renewal on your merchant is credited to you at the same commission. See <a href=\"/resources/renewals\">how renewals work</a>." },
       { type: "h2", text: "Explaining the cost to your merchant" },
       { type: "p", text: "Merchants who understand what they're paying come back for a renewal; merchants who feel surprised don't. Walk your merchant through three numbers before they sign:" },
@@ -213,7 +206,7 @@ export const articles: Article[] = [
     faq: [
       { q: "Is there a cap on points?", a: `Yes: up to ${maxPoints} points on a deal.` },
       { q: "When is commission paid?", a: `Commission runs every ${dayList(commissionDays)} on funded deals.` },
-      { q: "Is there a minimum volume to work with you?", a: `No. There's no volume minimum, and funded volume earns a bonus at ${bonusAt}.` },
+      { q: "Is there a minimum volume to work with you?", a: `No. There's no volume minimum, and you earn ${volumeBonus}.` },
     ],
   },
 ];

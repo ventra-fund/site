@@ -2,7 +2,7 @@
 // renders. Ported.
 import type { ContactKey } from '@/lib/contact/keys';
 
-/** A paragraph that ends in a link, e.g. a provider's required credit. */
+/** A paragraph that ends in a link: to another page of the site, or (opening in a new tab) an outside one. */
 export interface LegalLinkedParagraph { text: string; link: { label: string; href: string } }
 /** `contacts`: details shown after the body through the anti-scrape reveal (ContactReveal). */
 export interface LegalSection { heading: string; body: (string | LegalLinkedParagraph)[]; contacts?: ContactKey[] }

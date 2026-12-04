@@ -1,0 +1,64 @@
+---
+// For ISOs just starting out, kept very simple: sole prop OK, the documents to onboard
+// (isoProgram.onboardingDocs), each drawn with the parts we look at highlighted, and the optional free
+// help, offered by the relationship manager who follows up on the onboarding form.
+import PageShell from "@/components/page/PageShell.astro";
+import PageHero from "@/components/page/PageHero.astro";
+import Section from "@/components/page/Section.astro";
+import CheckList from "@/components/page/CheckList.astro";
+import GlareCard from "@/components/GlareCard.astro";
+import DocOutline from "@/components/DocOutline.astro";
+import { isoProgram } from "@/data/iso-program";
+
+const { onboardingDocs: docs, techManager } = isoProgram;
+
+// In the order they happen.
+const optional = [
+  { title: "A strategy plan to start", text: "We'll help you plan how to get going." },
+  { title: `${techManager.calls} calls with a technical manager`, text: "Free training on our CRM, or a walkthrough of how to integrate it into your own system." },
+  { title: `${techManager.devDays} days of development help`, text: "After the calls, we help you build that integration." },
+];
+
+const card = "border border-border bg-card";
+const heading = "text-2xl font-bold tracking-[-0.02em]";
+---
+
+<PageShell title="New ISOs">
+  <PageHero title="New ISOs welcome" cta={{ href: "/partner", label: "Onboard now" }}>
+    <p>Sole prop OK. Onboarding takes {docs.length} documents.</p>
+  </PageHero>
+
+  <Section>
+    <div class="flex flex-col gap-14">
+      <div class="flex flex-col gap-6">
+        <h2 class={heading}>What you need</h2>
+        {/* One card per document, three across the column from md; below that they stack, each drawing small beside its name. */}
+        <ul class="grid list-none grid-cols-1 gap-4 md:grid-cols-3">
+          {docs.map(({ name, outline, shows }) => (
+            <li class="flex">
+              <GlareCard class={`${card} flex w-full items-center gap-5 p-5 md:flex-col md:items-stretch md:gap-6 md:p-6 lg:p-8`}>
+                <div class="w-32 shrink-0 bg-secondary p-3 md:w-full md:p-5">
+                  <DocOutline kind={outline} class="w-full" />
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <h3 class="text-lg font-medium text-foreground">{name}</h3>
+                  <p class="text-base text-muted-foreground">{shows}</p>
+                </div>
+              </GlareCard>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class={heading}>Optional</h2>
+          <span class="rounded-full border border-border px-3 py-1 text-sm font-medium text-foreground">Free of charge</span>
+        </div>
+        <GlareCard class={`${card} p-6 md:p-8`}>
+          <CheckList items={optional} />
+        </GlareCard>
+      </div>
+    </div>
+  </Section>
+</PageShell>

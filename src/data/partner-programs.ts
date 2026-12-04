@@ -1,15 +1,13 @@
 // Partner programs, each with a page at /partners/<slug>. The onboarding form itself lives at /partner.
 // ISO-only: there is no referral program, because a referral partner hands the merchant to us directly,
 // and we don't go direct-to-merchant.
-import { photos, type Photo } from "@/data/photos";
-import { dayList, isoProgram, underwriterAvailability } from "@/data/iso-program";
+import { dayList, isoProgram, underwriterAvailability, volumeBonus } from "@/data/iso-program";
 
 export interface PartnerProgram {
   slug: string;
   name: string;
   heading: string;
   intro: string;
-  image: Photo;
   whoFor: string[];
   benefits: { title: string; text: string }[];
   steps: { title: string; text: string }[];
@@ -21,7 +19,6 @@ export const partnerPrograms: PartnerProgram[] = [
     name: "ISO Partner Program",
     heading: "A funder that works only through you",
     intro: "Independent sales organizations and brokers send us their B and C paper because we decide fast, explain every decline and never go around them to the merchant.",
-    image: photos.brokerCall,
     whoFor: [
       "Independent sales organizations (ISOs)",
       "Commercial finance brokers",
@@ -34,7 +31,7 @@ export const partnerPrograms: PartnerProgram[] = [
       { title: "Commission twice a week", text: `Commission runs every ${dayList(isoProgram.commissionDays)}, with up to ${isoProgram.maxPoints} points on every deal.` },
       { title: "Renewals credited to you", text: `Merchants can renew at ${isoProgram.renewAtPercent}% paid in, at the same commission as the first funding.` },
       { title: "Live underwriters", text: `Talk to the person underwriting your file, ${underwriterAvailability}.` },
-      { title: "No volume minimum", text: `Send one deal a month or fifty. A bonus once you reach ${isoProgram.bonusAt} funded.` },
+      { title: "No volume minimum", text: `Send one deal a month or fifty, and earn ${volumeBonus}.` },
     ],
     steps: [
       { title: "Onboard", text: "Fill in the short form and take a call with your relationship manager." },

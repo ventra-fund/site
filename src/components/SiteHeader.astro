@@ -7,8 +7,6 @@
 // By width: from xl the menu is centred on the page (a 1fr/auto/1fr grid, which needs about 1025px for
 // the wordmark either side of the menu); from lg it sits between the wordmark and Dashboard; below lg it
 // folds into a menu button whose panel lists the same links. Below 360px Dashboard moves into the panel too.
-//
-// Links with no Ventra page yet go to "#": API Docs and Syndicate.
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -36,10 +34,9 @@ const panelRow =
   "flex items-center rounded-2xl px-3 py-2.5 text-base font-medium outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30";
 
 const links = [
-  { href: "#", label: "API Docs" },
   { href: "/about", label: "About Us" },
-  { href: "/careers", label: "Careers" },
-  { href: "#", label: "Syndicate" },
+  { href: "/syndicate", label: "Syndicate" },
+  { href: "/api-docs", label: "API Docs" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -50,7 +47,7 @@ const onboard = {
 };
 
 const isoLinks = [
-  { href: "/who-we-fund", title: "Guidelines", text: "What we fund" },
+  { href: "/guidelines", title: "Guidelines", text: "What we fund" },
   { href: "/our-assurances", title: "Our Assurances", text: "Contractual obligations" },
   { href: "/why-us/faq", title: "FAQs", text: "Common questions" },
 ];

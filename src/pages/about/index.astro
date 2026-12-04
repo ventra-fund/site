@@ -2,58 +2,31 @@
 import PageShell from "@/components/page/PageShell.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import Section from "@/components/page/Section.astro";
-import NumberedGrid from "@/components/page/NumberedGrid.astro";
-import Photo from "@/components/page/Photo.astro";
-import { photos } from "@/data/photos";
+import CheckList from "@/components/page/CheckList.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
-import PillLink from "@/components/page/PillLink.astro";
-import { companyFacts, values } from "@/data/company";
-import { fundingProducts } from "@/data/funding-products";
+import ContactReveal from "@/components/ContactReveal.astro";
+
+const standFor = ["Clear decline reasons", "Being accurate and fast", "Communicating openly and clearly", "Being broker-first"];
 ---
 
 <PageShell title="About us">
-  <PageHero eyebrow="About us" title={`${companyFacts.totalFunded} in working capital, and counting`} cta={{ href: "/partner", label: "Onboard now" }} image={photos.teamMeeting} class="min-h-[calc(100vh-7.5rem)] content-center">
-    <p>Ventra Fund funds established small businesses across the United States, only through ISOs, with fast answers from people who pick up the phone.</p>
+  <PageHero title="About Us">
+    <p>We're a team of underwriters, fintech developers, operators, and ISO coordinators with a combined 60 years previously working for direct lenders such as Mint Advance, Giggle Finance, ROK Financial, Libertas, OnDeck, and Newity.</p>
+    <p>Through our experiences with past partners at these firms, we've seen firsthand what common gaps show up in the day-to-day, and the annoyances brokers have to deal with.</p>
+    <p>We've united around similarities in our previous firms where internal improvements couldn't be made that really should have been. We saved the nit-picky notes that ISOs had about previous agreements, the miscommunication that happened between our own old firms and partners, and the actions that should have been taken.</p>
+    <p>Out of that came Ventra Fund — a funder we know will set a new standard across the industry.</p>
   </PageHero>
 
   <Section tone="muted">
-    <div class="grid items-center gap-10 lg:grid-cols-2">
-      <div class="flex flex-col gap-5">
-        <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">Why we built Ventra Fund</h2>
-        <p class="text-lg text-muted-foreground">We watched brokers lose deals to funders who went quiet on a file, declined without a reason, or called the merchant behind the broker's back. So in 2019 we founded Ventra Fund to be the funder we'd want to send deals to: ISO-only, clear on every decision, and paying commission on time.</p>
-        <PillLink href="/why-us" variant="outline" class="self-start">Why ISOs work with us</PillLink>
-      </div>
-      <Photo photo={photos.leadersConversation} class="aspect-square lg:order-first" />
+    <div class="flex max-w-3xl flex-col gap-5 text-lg text-muted-foreground">
+      <p>We know backdooring is one of the biggest blockers for a new broker-lender relationship. That's why our unique <a href="/our-assurances" class="font-medium text-foreground underline underline-offset-4">legal obligations</a> exist. There's no better feeling than knowing your submitted merchants are secure and that you can trust your partners.</p>
+      <p>When brokers consistently get deals modified or killed in final, no responses on submitted deals, or uncompetitive offers, the relationship dies. We aim to do the opposite: get the full picture to not waste time, respond quickly, and with ideal offers.</p>
+      <!-- No full stop after the reveal: once shown, Copy / Call sit right after the number. -->
+      <p>But more than anything, we know good brokers have a certain intuition when meeting a funder for the first time. So judge us at <ContactReveal contact="phone" class="font-medium text-foreground" /></p>
     </div>
-  </Section>
-
-  <Section>
-    <div class="grid items-center gap-10 lg:grid-cols-2">
-      <Photo photo={photos.ownerLaptopCelebrating} class="aspect-square lg:order-last" />
-      <div class="flex flex-col gap-5">
-        <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">What we do</h2>
-        <p class="text-lg text-muted-foreground">We fund {fundingProducts.map((p) => p.title.toLowerCase().replace(/ \(.*\)/, "")).join(", ").replace(/, ([^,]*)$/, " and $1")} for businesses in hundreds of industries. Every one of those deals comes to us through an ISO: we have no sales floor and no direct-to-merchant channel.</p>
-        <PillLink href="/who-we-fund" variant="outline" class="self-start">Deal guidelines</PillLink>
-      </div>
-    </div>
-  </Section>
-
-  <Section title="What we stand for">
-    <NumberedGrid items={values} columns={4} />
-  </Section>
-
-  <Section tone="muted">
-    <div class="grid gap-12 md:grid-cols-2">
-      <div class="flex flex-col gap-5">
-        <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">Leadership</h2>
-        <p class="text-lg text-muted-foreground">The people responsible for how we underwrite, and how we treat the brokers and merchants we work with.</p>
-        <PillLink href="/about/leadership" class="mt-auto self-start">Meet our leadership</PillLink>
-      </div>
-      <div class="flex flex-col gap-5">
-        <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">Come work with us</h2>
-        <p class="text-lg text-muted-foreground">We're building a team that's smart, broker-focused and ready to help American small businesses grow.</p>
-        <PillLink href="/careers" class="mt-auto self-start">View careers</PillLink>
-      </div>
+    <div class="flex flex-col gap-5">
+      <h2 class="text-2xl font-bold tracking-[-0.02em]">We stand for</h2>
+      <CheckList items={standFor} columns={2} />
     </div>
   </Section>
 

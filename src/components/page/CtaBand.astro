@@ -24,10 +24,10 @@ interface Props {
 
 const {
   title = "Ready to send us a deal?",
-  text = `Onboarding is one short form and a call. No volume minimum, and commission runs every ${dayList(isoProgram.commissionDays)}.`,
+  text = `Onboarding is one short form. No volume minimum, and commission runs every ${dayList(isoProgram.commissionDays)}.`,
   href = "/partner",
   label = "Onboard now",
-  secondary = { href: "/who-we-fund", label: "View guidelines" },
+  secondary = { href: "/guidelines", label: "View guidelines" },
   lens = false,
   class: className,
 } = Astro.props;

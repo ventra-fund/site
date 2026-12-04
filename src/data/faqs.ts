@@ -1,7 +1,7 @@
 // FAQ content, grouped by topic, written for ISOs ("your merchant", never the merchant as "you").
 // The FAQ page shows every group; each product page shows its own group (keyed by the product's slug
 // in product-pages.ts). Program terms come from iso-program.ts.
-import { dayList, isoProgram } from "@/data/iso-program";
+import { dayList, isoProgram, volumeBonus } from "@/data/iso-program";
 import { minimumRequirements } from "@/data/funding-products";
 
 export interface Faq {
@@ -26,7 +26,16 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "Who can partner with Ventra Fund?",
-        a: ["ISOs and commercial finance brokers. Lenders, syndicators and service providers can reach us through the same onboarding form."],
+        a: ["ISOs and commercial finance brokers. Syndicators and service providers can reach us through our contact form."],
+      },
+      {
+        q: "What do I need to onboard?",
+        a: ["Sole props are welcome, so you don't need an LLC or a corporation. Send these documents, all about you rather than your merchant:"],
+        list: isoProgram.onboardingDocs.map((d) => d.name),
+      },
+      {
+        q: "I'm new to the business. Can I still onboard?",
+        a: [`Yes. If you'd like, start with a free strategy plan. You can also have ${isoProgram.techManager.calls} free calls with a technical manager, for training on our CRM or a walkthrough of how to integrate it into your own system, then ${isoProgram.techManager.devDays} days of free help building that integration.`],
       },
       {
         q: "Do you work with merchants directly?",
@@ -34,7 +43,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "Is there a volume minimum?",
-        a: [`No. Send one deal a month or fifty. There's a bonus once you reach ${isoProgram.bonusAt} funded.`],
+        a: [`No. Send one deal a month or fifty. You earn ${volumeBonus}.`],
       },
       {
         q: "How do I submit deals?",
@@ -48,8 +57,8 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "What do I need to submit a deal?",
-        a: [`${isoProgram.stips.length} stips:`],
-        list: isoProgram.stips,
+        a: ["The application and statements, then the stips:"],
+        list: [...isoProgram.submission, ...isoProgram.stips],
       },
       {
         q: "What paper do you fund?",

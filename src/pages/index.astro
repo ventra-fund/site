@@ -8,9 +8,9 @@ import GlareCard from "@/components/GlareCard.astro";
 import DealFlow from "@/components/DealFlow.astro";
 import WeekStrip from "@/components/WeekStrip.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
-import { dayList, isoProgram, shortDays, underwriterAvailability } from "@/data/iso-program";
+import { dayList, isoProgram, shortDays, underwriterAvailability, volumeBonus } from "@/data/iso-program";
 
-const { commissionDays, underwriterDays, underwriterHours, renewAtPercent, bonusAt, stips } = isoProgram;
+const { commissionDays, underwriterDays, underwriterHours, renewAtPercent, bonusAt, bonusPoints, stips } = isoProgram;
 
 // The hero's tag lines, the same as Main Capital's: the lead shows, the rest unfolds on hover or tap.
 const heroPoints = [
@@ -22,8 +22,8 @@ const heroPoints = [
 // Below the hero: Main Capital's ISO pitch, card by card, in its style. Each card is a size container,
 // so its stat scales with the card (cqi) rather than the longest word forcing the column wider on
 // narrow phones.
-const card = "@container flex min-h-80 flex-col justify-end border border-border bg-card p-8 sm:p-10 lg:p-14";
-const stat = "text-[clamp(2.25rem,22cqi,3.75rem)] font-medium leading-[1.02] tracking-[-0.04em] lg:text-7xl";
+const card = "@container flex min-h-56 flex-col border border-border bg-card p-5 sm:p-6 lg:p-8";
+const stat = "text-[clamp(1.5rem,14cqi,2.5rem)] font-medium leading-[1.02] tracking-[-0.04em] lg:text-5xl";
 const note = "mt-4 text-xl text-muted-foreground";
 
 // The page's column: the hero copy and every section below it share this width, so their left edges line up.
@@ -70,17 +70,17 @@ const column = "mx-auto w-[calc(100%-2rem)] max-w-[1000px] md:w-[calc(100%-8rem)
         <p class={note}>Every decline comes with the reason. If we got something wrong, tell us and we'll take another look.</p>
       </GlareCard>
       <GlareCard class={card}>
-        <WeekStrip active={commissionDays} class="mb-auto pb-10" />
+        <WeekStrip active={commissionDays} class="pb-10" />
         <h3 class={stat}>{shortDays(commissionDays)}</h3>
         <p class={note}>Commission runs twice a week, every {dayList(commissionDays)}.</p>
       </GlareCard>
       <GlareCard class={card}>
-        <WeekStrip active={underwriterDays} class="mb-auto pb-10" />
+        <WeekStrip active={underwriterDays} class="pb-10" />
         <h3 class={stat}>{underwriterHours.short}</h3>
         <p class={note}>Speak with an underwriter live, {underwriterAvailability}.</p>
       </GlareCard>
       <GlareCard class={card}>
-        <div class="mb-auto pb-10" aria-hidden="true">
+        <div class="pb-10" aria-hidden="true">
           <div class="relative h-2 bg-muted">
             <div class="absolute inset-y-0 left-0 bg-foreground" style={`width: ${renewAtPercent}%`}></div>
           </div>
@@ -94,25 +94,25 @@ const column = "mx-auto w-[calc(100%-2rem)] max-w-[1000px] md:w-[calc(100%-8rem)
         <p class={note}>Merchants can renew at {renewAtPercent}% paid in. Every renewal is credited to you, at the same commission as the first funding.</p>
       </GlareCard>
       <GlareCard class={card}>
-        <div class="mb-auto pb-10" aria-hidden="true">
+        <div class="pb-10" aria-hidden="true">
           <div class="h-2 bg-linear-to-r from-muted to-foreground"></div>
           <div class="mt-3 flex justify-between text-sm">
             <span class="text-muted-foreground">$0 to start</span>
-            <span>{bonusAt} funded: bonus</span>
+            <span>{bonusAt} funded: +{bonusPoints} {bonusPoints === 1 ? "point" : "points"}</span>
           </div>
         </div>
         <h3 class={stat}>No minimum</h3>
-        <p class={note}>No volume minimum. A bonus once you reach {bonusAt} funded.</p>
+        <p class={note}>No volume minimum, and {volumeBonus}.</p>
       </GlareCard>
-      <GlareCard class={`${card} justify-start`}>
+      <GlareCard class={card}>
         <h3 class={stat}>Pre-approvals</h3>
         <p class={note}>Automated checks of the industry type and the position stack, with the actual underwriting done by a person.</p>
       </GlareCard>
-      <GlareCard class={`${card} justify-start`}>
+      <GlareCard class={card}>
         <h3 class={stat}>{stips.length} stips</h3>
-        <ol class="mt-10 list-none border-t border-border text-lg">
+        <ol class="mt-4 list-none border-t border-border text-lg">
           {stips.map((stip, i) => (
-            <li class="flex gap-4 border-b border-border py-3">
+            <li class="flex gap-4 border-b border-border py-1.5">
               <span class="text-muted-foreground tabular-nums">{String(i + 1).padStart(2, "0")}</span>
               {stip}
             </li>

@@ -4,15 +4,13 @@ import PageHero from "@/components/page/PageHero.astro";
 import Section from "@/components/page/Section.astro";
 import NumberedGrid from "@/components/page/NumberedGrid.astro";
 import CheckList from "@/components/page/CheckList.astro";
-import Photo from "@/components/page/Photo.astro";
 import DealFlow from "@/components/DealFlow.astro";
-import { photos } from "@/data/photos";
 import CtaBand from "@/components/page/CtaBand.astro";
 import { dayList, isoProgram, underwriterAvailability } from "@/data/iso-program";
 ---
 
 <PageShell title="How submissions work">
-  <PageHero eyebrow="For ISOs" title="From onboarding to your first commission run" cta={{ href: "/partner", label: "Onboard now" }} image={photos.deskLaptopNotes}>
+  <PageHero title="From onboarding to your first commission run" cta={{ href: "/partner", label: "Onboard now" }}>
     <p>One short form to get set up, {isoProgram.stips.length} stips per deal, and an update at every step.</p>
   </PageHero>
 
@@ -29,13 +27,10 @@ import { dayList, isoProgram, underwriterAvailability } from "@/data/iso-program
   </Section>
 
   <Section tone="muted">
-    <div class="grid items-center gap-10 lg:grid-cols-2">
-      <div class="flex flex-col gap-6">
-        <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">What a submission needs</h2>
-        <CheckList items={isoProgram.stips} />
-        <p class="text-base text-muted-foreground">A clean file gets the fastest decision. Add owner details for anyone with 20% or more ownership, and note any open positions up front.</p>
-      </div>
-      <Photo photo={photos.ownerReviewingStatements} class="aspect-square" />
+    <div class="flex max-w-3xl flex-col gap-6">
+      <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">What a submission needs</h2>
+      <CheckList items={[...isoProgram.submission, ...isoProgram.stips]} />
+      <p class="text-base text-muted-foreground">A clean file gets the fastest decision. Add owner details for anyone with 20% or more ownership, and note any open positions up front.</p>
     </div>
   </Section>
 

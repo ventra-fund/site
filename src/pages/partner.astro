@@ -1,96 +1,38 @@
 ---
-// Onboarding inquiry: ISOs and brokers (and the odd lender or service provider) send us a message,
-// and a relationship manager follows up. There's no account to create and nothing to approve here,
-// this is a contact form with a role attached, not a signup flow. Business owners aren't leads at
-// all (we only fund through ISOs), so the page tells them to go through their broker.
+// Onboarding: a first name and a professional email, nothing else. A relationship manager follows up.
 import Layout from "@/layouts/Layout.astro";
 import Footer from "@/components/Footer.astro";
-import QuillEditor from "@/components/QuillEditor.astro";
 import Turnstile from "@/components/Turnstile.astro";
 import { Button } from "@/ui/button";
 import { Input } from "@/ui/input";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/ui/select";
-import { Checkbox } from "@/ui/checkbox";
-import { PARTNER_INTERESTS } from "@/lib/partner-schema";
 
 // Mirrors the server's z.email(): the browser's own type="email" check would pass "me@localhost".
 const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
 ---
-<Layout title="Onboard with us">
+<Layout title="Onboard">
     <main class="w-full min-h-screen px-4 pt-30 pb-20">
-        <div class="mx-auto flex max-w-2xl flex-col gap-8">
-            <div class="flex flex-col gap-3">
-                <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.02] tracking-[-0.04em] text-balance">Onboard with Ventra Fund</h1>
-                <p class="text-lg text-muted-foreground">ISOs and brokers: tell us about your shop and the deals you place. Your relationship manager will call you within one business day. No volume minimum.</p>
-                <p class="text-base text-muted-foreground">Business owner looking for funding? We fund only through ISOs, so ask your broker to send us your file.</p>
-            </div>
+        <div class="mx-auto flex max-w-md flex-col gap-8">
+            <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.02] tracking-[-0.04em]">Onboard</h1>
 
             <form data-partner-form novalidate class="flex flex-col gap-5">
-                <div class="flex flex-col gap-1.5">
-                    <span id="pt-role-label" class="text-sm font-medium">I am a</span>
-                    {/* Deliberately not `required`: the generated hidden field starts empty, and a
-                        `required` select reports itself invalid the instant it mounts, which paints
-                        the trigger red before the visitor has done anything. Checked by hand on
-                        submit instead, same as the other friendly checks below. */}
-                    <Select id="pt-role" name="role" placeholder="Select one" defaultValue="broker" class="w-full">
-                        {/* text-base to match the text inputs below; the component defaults to text-sm. */}
-                        <SelectTrigger id="pt-role-trigger" aria-labelledby="pt-role-label" class="w-full text-base">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="broker" class="text-base">ISO or broker</SelectItem>
-                            <SelectItem value="lender" class="text-base">Lender or syndicator</SelectItem>
-                            <SelectItem value="service_provider" class="text-base">Service provider</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-
-                {/* One group per role, only the matching one shown; toggled by the role script
-                    below. Boxes are unchecked and hidden together on a role switch, so a stale
-                    answer from a role someone changed their mind about can never ride along. */}
-                <div data-interests class="flex flex-col gap-1.5">
-                    <span class="text-sm font-medium">What are you interested in?</span>
-                    {/* Broker starts visible: it's the Select's defaultValue below. */}
-                    {Object.entries(PARTNER_INTERESTS).map(([roleValue, options]) => (
-                        <div data-interest-group={roleValue} hidden={roleValue !== 'broker'} class="flex flex-col gap-2">
-                            {options.map((option) => (
-                                <Checkbox
-                                    id={`pt-interest-${roleValue}-${option.value}`}
-                                    name="interests"
-                                    value={option.value}
-                                >
-                                    {option.label}
-                                </Checkbox>
-                            ))}
-                        </div>
-                    ))}
-                </div>
-
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <label class="flex flex-col gap-1.5 text-sm font-medium">
-                        Name
-                        <Input name="name" type="text" required maxlength="200" autocomplete="name" />
-                    </label>
-                    <label class="flex flex-col gap-1.5 text-sm font-medium">
-                        Business email
-                        <Input name="email" type="email" required maxlength="254" pattern={EMAIL_PATTERN} autocomplete="email" placeholder="you@yourcompany.com" />
-                    </label>
-                </div>
-
-                <div class="flex flex-col gap-1.5">
-                    <span id="pt-message-label" class="text-sm font-medium">Message</span>
-                    <QuillEditor placeholder="Tell us about your shop: the paper you place, your monthly volume and the funders you use today." labelledby="pt-message-label" toolbar="open" />
-                </div>
+                <label class="flex flex-col gap-1.5 text-sm font-medium">
+                    First name
+                    <Input name="firstName" type="text" required maxlength="100" autocomplete="given-name" />
+                </label>
+                <label class="flex flex-col gap-1.5 text-sm font-medium">
+                    Professional email
+                    <Input name="email" type="email" required maxlength="254" pattern={EMAIL_PATTERN} autocomplete="email" />
+                </label>
 
                 <Turnstile action="partner" />
 
                 <p data-partner-error hidden role="alert" class="text-sm text-destructive"></p>
-                <p data-partner-success hidden role="status" class="text-sm font-medium text-foreground">Thanks, your message was sent. We'll be in touch.</p>
+                <p data-partner-success hidden role="status" class="text-sm font-medium text-foreground">Thanks, we'll be in touch.</p>
 
-                <Button type="submit" size="lg" class="self-start" data-partner-submit data-label="Send message" disabled>Checking security…</Button>
+                <Button type="submit" size="lg" class="self-start" data-partner-submit data-label="Submit" disabled>Checking security…</Button>
                 {/* Notice, not a checkbox: sending is the agreement. */}
                 <p class="text-xs text-muted-foreground">
-                    By sending, you agree to our <a href="/terms" class="underline hover:text-foreground" target="_blank" rel="noopener">Terms of Service</a>
+                    By submitting, you agree to our <a href="/terms" class="underline hover:text-foreground" target="_blank" rel="noopener">Terms of Service</a>{" "}
                     and <a href="/privacy" class="underline hover:text-foreground" target="_blank" rel="noopener">Privacy Policy</a>.
                 </p>
             </form>
@@ -105,38 +47,14 @@ const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
 
     const form = document.querySelector<HTMLFormElement>('[data-partner-form]');
     if (form) {
-        const roleSelect = document.getElementById('pt-role')!;
-        const editorEl = form.querySelector('[data-quill-editor]') as (HTMLElement & { quill?: any }) | null;
         const widget = form.querySelector('turnstile-widget');
         const submitBtn = form.querySelector<HTMLButtonElement>('[data-partner-submit]')!;
         const errorEl = form.querySelector<HTMLElement>('[data-partner-error]')!;
         const successEl = form.querySelector<HTMLElement>('[data-partner-success]')!;
-        const showError = (msg: string) => showMessage(errorEl, msg);
 
         // Turnstile is only fetched once the user touches the form; from then on submit stays disabled
         // until it verifies (invisible first, visible fallback after 5s).
-        if (widget) gateOnFirstInteraction({ form, widget, button: submitBtn, onError: showError });
-
-        const interestGroups = form.querySelectorAll<HTMLElement>('[data-interest-group]');
-        // Matches the Select's defaultValue (see the markup above) and the interest group that
-        // starts visible: select:change only fires on an actual change, never for the preset value.
-        let role = 'broker';
-        const showGroupFor = (value: string) => {
-            for (const group of interestGroups) {
-                const isMatch = group.dataset.interestGroup === value;
-                group.hidden = !isMatch;
-                // Only the selected role's checkboxes show, and the others are cleared with it: a box
-                // ticked before switching roles should never ride along as if it were an answer to a
-                // question the form no longer shows.
-                if (!isMatch) {
-                    for (const box of group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) box.checked = false;
-                }
-            }
-        };
-        roleSelect.addEventListener('select:change', (e) => {
-            role = (e as CustomEvent<{ value: string }>).detail?.value ?? '';
-            showGroupFor(role);
-        });
+        if (widget) gateOnFirstInteraction({ form, widget, button: submitBtn, onError: (msg) => showMessage(errorEl, msg) });
 
         setupValidation(form);
 
@@ -144,37 +62,17 @@ const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
             e.preventDefault();
             errorEl.hidden = true;
             successEl.hidden = true;
-
             if (!validateForm(form, errorEl)) return;
-            // Not part of native validity (the select isn't `required`, see the comment on it above).
-            if (!role) { showError('Please select your role.'); document.getElementById('pt-role-trigger')?.focus(); return; }
-
-            const quill = editorEl?.quill;
-            // Friendly checks only. The limits that count are enforced by the zod schema in
-            // src/lib/partner-schema.ts on the server; keep the numbers here in step with it.
-            const text = quill?.getText().trim() ?? '';
-            if (!text) { showError('Please enter a message.'); quill?.focus(); return; }
-            if (text.length > 10_000) { showError('Your message is too long.'); quill?.focus(); return; }
 
             const data = new FormData(form);
             await submitJson({
                 form, widget, button: submitBtn, errorEl, successEl,
                 url: '/api/partner',
                 body: () => ({
-                    name: String(data.get('name') ?? '').trim(),
+                    firstName: String(data.get('firstName') ?? '').trim(),
                     email: String(data.get('email') ?? '').trim(),
-                    role: String(data.get('role') ?? ''),
-                    interests: data.getAll('interests').map(String),
-                    html: quill.getSemanticHTML(),
                 }),
-                onSuccess: () => {
-                    form.reset();
-                    quill.setText('');
-                    // The Select's own reset restores its defaultValue ("broker") but doesn't re-fire
-                    // select:change (see its adapter), so the interest groups won't follow it back.
-                    role = 'broker';
-                    showGroupFor(role);
-                },
+                onSuccess: () => form.reset(),
             });
         });
     }

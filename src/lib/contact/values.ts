@@ -4,7 +4,7 @@
 // `.env` / `.dev.vars` locally and Worker secrets in production (`wrangler secret put <NAME>`).
 // `pnpm check:contact` fails if a configured value turns up in a committable file or in the build
 // output.
-import { CONTACT_CAREERS_EMAIL, CONTACT_PARTNERS_EMAIL, CONTACT_PHONE, CONTACT_SUBMISSIONS_EMAIL } from 'astro:env/server';
+import { CONTACT_PARTNERS_EMAIL, CONTACT_PHONE, CONTACT_SUBMISSIONS_EMAIL } from 'astro:env/server';
 import type { ContactKey } from './keys';
 
 export interface ContactValue {
@@ -34,8 +34,6 @@ export function contactValue(key: ContactKey): ContactValue | null {
       if (!raw) return null;
       return { display: formatPhone(raw), href: `tel:${raw.replace(/[^\d+]/g, '')}` };
     }
-    case 'careers':
-      return email(CONTACT_CAREERS_EMAIL);
     case 'partners':
       return email(CONTACT_PARTNERS_EMAIL);
     case 'submissions':

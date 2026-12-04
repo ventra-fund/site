@@ -17,7 +17,6 @@ export interface NavMenu {
 export const utilityLinks: NavLink[] = [
   { href: "/resources", label: "Resources" },
   { href: "/contact", label: "Contact Us" },
-  { href: "/careers", label: "Careers" },
   { href: "/search", label: "Search" },
 ];
 
@@ -32,6 +31,7 @@ export const navMenus: NavMenu[] = [
       { href: "/why-us/how-it-works", label: "How Submissions Work" },
       { href: "/why-us/transparent-pricing", label: "Commission" },
       { href: "/partners/brokers", label: "ISO Partner Program" },
+      { href: "/new-isos", label: "New ISOs" },
       { href: "/why-us/faq", label: "FAQ" },
       { href: "/partner", label: "Onboard Now" },
     ],
@@ -39,7 +39,8 @@ export const navMenus: NavMenu[] = [
   {
     label: "What We Fund",
     links: [
-      { href: "/who-we-fund", label: "Deal Guidelines" },
+      { href: "/guidelines", label: "Deal Guidelines" },
+      { href: "/who-we-fund", label: "All Industries" },
       ...industries.map((i) => ({ href: `/who-we-fund/${i.slug}`, label: i.name })),
     ],
   },
@@ -54,8 +55,6 @@ export const navMenus: NavMenu[] = [
     label: "About Us",
     links: [
       { href: "/about", label: "Our Story" },
-      { href: "/about/leadership", label: "Leadership" },
-      { href: "/careers", label: "Careers" },
     ],
   },
 ];

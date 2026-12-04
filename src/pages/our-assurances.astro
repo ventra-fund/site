@@ -4,14 +4,13 @@
 // Obligations (Draft)", 2026-11-27, brought in line with the home page's promises the same day:
 // every merchant stays the ISO's with no time limit, funded or declined; no marketing to or contact
 // with the merchant on our own; the verification call in the ISO's name; the file is never shopped;
-// a reason with every decline; no volume minimum. Keep the two in step: a promise made on the home
+// a reason with every decline; no volume minimum; the volume bonus. Keep the two in step: a promise made on the home
 // page belongs here too. Counsel reviews the full page before launch.
 //
 // Still open (the text below uses the proposed answer):
 // - 1.3 Contact after funding: kept to servicing, collection and required notices.
 // - 1.5 Another ISO submits the same merchant: open decision in the draft.
 // - 3.4 Payout timing: taken from the earlier Ventra draft, to confirm.
-// - 3.6 The home page's volume bonus has no terms yet, so the contract doesn't promise it.
 // - 4.1 Standard-funding clawback window: confirm "whichever ends first".
 // - Who we are: formation state (the earlier draft says New York), registration number, address.
 import PageShell from "@/components/page/PageShell.astro";
@@ -23,9 +22,10 @@ import CtaBand from "@/components/page/CtaBand.astro";
 import GlareCard from "@/components/GlareCard.astro";
 import ContactReveal from "@/components/ContactReveal.astro";
 import type { Faq } from "@/data/faqs";
-import { dayList, isoProgram } from "@/data/iso-program";
+import { bonusPointsText, dayList, isoProgram, volumeBonus } from "@/data/iso-program";
 
-const { maxPoints, renewAtPercent, commissionDays } = isoProgram;
+const { maxPoints, renewAtPercent, commissionDays, bonusAtDollars } = isoProgram;
+const bonusAtFull = `$${bonusAtDollars.toLocaleString("en-US")}`;
 
 /** Bump both, and add a row to `versions`, on every change to the terms. */
 const version = "1.0";
@@ -109,7 +109,7 @@ const parts: Part[] = [
     id: "commission",
     title: "Commission",
     clauses: [
-      { n: "3.1", title: `Up to ${maxPoints} points`, body: [`Ventra pays up to ${maxPoints} points per funding. The points on a given deal depend on the paper grade and factor rate we approve. Buy rates and pricing are shared privately with each approval, not published here.`] },
+      { n: "3.1", title: `Up to ${maxPoints} points`, body: [`Ventra pays up to ${maxPoints} points per funding, plus the volume bonus in 3.7. The points on a given deal depend on the paper grade and factor rate we approve. Buy rates and pricing are shared privately with each approval, not published here.`] },
       { n: "3.2", title: "Written confirmation before funding", body: ["Before each deal funds, we e-mail you the paper grade, factor rate, and your commission in points and in dollars. That e-mail is your commission record."] },
       { n: "3.3", title: "No retroactive cuts", body: ["A confirmed commission is never reduced, except through a clawback under section 4. Changes to our general commission schedule take effect after 10 days' e-mail notice and apply only to submissions made after that date."] },
       // To confirm: taken from the earlier Ventra draft. The table assumes Monday and Wednesday payouts.
@@ -131,8 +131,15 @@ const parts: Part[] = [
         ],
       },
       { n: "3.5", title: "Statements", body: ["Each payout comes with a statement listing every commission paid, pending, or under clawback. You have 30 days after a payment to dispute its calculation."] },
-      // The home page also offers a bonus at isoProgram.bonusAt funded; add it here once it has terms.
       { n: "3.6", title: "No volume minimum", body: ["Your agreement has no volume minimum. Sending us fewer deals never reduces your commission or your protection."] },
+      {
+        n: "3.7",
+        title: "Volume bonus",
+        body: [
+          `The funding that takes your total funded volume to ${bonusAtFull} earns ${bonusPointsText} on top of its commission. The bonus is paid once, with that funding's commission, and shown in its written confirmation (3.2).`,
+          "Funded volume is the total your commission is paid on, across every funding credited to you, so a renewal counts only its net new funds.",
+        ],
+      },
     ],
   },
   {
@@ -214,7 +221,7 @@ const faqs: Faq[] = [
   { q: "Can Ventra go around me to fund a merchant I submitted?", a: ["No. Every merchant you submit stays yours, funded or declined, with no time limit. If we fund a protected merchant through anyone else, we still owe you the commission."] },
   { q: "Will Ventra contact my merchant?", a: ["Never to market to them, and never on our own. Before funding, the only call is the verification call, made in your name. After funding, we contact the merchant only to service and collect that funding."] },
   { q: "Do I get paid on renewals?", a: ["Yes. Every renewal of a merchant you originated is credited to you at the same commission as the first funding, on net new funds, with no time limit."] },
-  { q: "What is the maximum commission?", a: [`Up to ${maxPoints} points (${maxPoints}% of the funded amount). The exact points are confirmed by e-mail before each deal funds.`] },
+  { q: "What is the maximum commission?", a: [`Up to ${maxPoints} points (${maxPoints}% of the funded amount), plus ${volumeBonus}. The exact points are confirmed by e-mail before each deal funds.`] },
   { q: "Does Ventra publish its buy rates?", a: ["No. Buy rates and pricing are shared privately with each approval."] },
   { q: "Can Ventra lower a commission after confirming it?", a: ["No. A confirmed commission is never reduced, except for a clawback event listed in section 4."] },
   { q: "When can Ventra claw back a commission?", a: ["Only for the four events in section 4.1: an early default inside the stated window, an early Reverse Consolidation default, ISO document fraud, or an ISO-caused default."] },
@@ -234,7 +241,7 @@ const link = "font-medium text-foreground underline underline-offset-4";
 ---
 
 <PageShell title="ISO Contractual Obligations">
-  <PageHero eyebrow="Our Assurances" title="ISO Contractual Obligations">
+  <PageHero title="ISO Contractual Obligations">
     <p>Ventra Fund makes eight commitments to every ISO it works with. These terms are written into our ISO Sales Agent Agreement, not just advertised.</p>
     <p class="text-sm">
       Ventra Fund · Version {version} · Effective <time datetime={effective.iso}>{effective.label}</time> · Last updated <time datetime={updated.iso}>{updated.label}</time>

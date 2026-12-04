@@ -2,7 +2,7 @@
 // read them from here, so a change shows up everywhere at once.
 //
 // Starting point: Main Capital's ISO program (the sister site). Confirm each figure for Ventra Fund
-// before launch; the stips list in particular is a placeholder.
+// before launch; the submission list in particular is a placeholder.
 
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 export type Day = (typeof DAYS)[number];
@@ -17,6 +17,14 @@ const DAY_NAMES: Record<Day, string> = {
   Sun: "Sunday",
 };
 
+/** One onboarding document. `outline` picks its drawing on /new-isos (DocOutline.astro), and `shows`
+ * names the parts the drawing highlights. */
+export interface OnboardingDoc {
+  name: string;
+  outline: "w9" | "license" | "check";
+  shows: string;
+}
+
 export const isoProgram = {
   /** Days commission runs. */
   commissionDays: ["Mon", "Wed"] as Day[],
@@ -25,19 +33,42 @@ export const isoProgram = {
   underwriterHours: { open: "9:30am", close: "6pm", short: "9:30–6" },
   /** Share of the balance paid in when a merchant can renew; the renewal is credited to the ISO. */
   renewAtPercent: 40,
-  /** Funded volume that earns the bonus. There is no volume minimum. */
+  /** Funded volume, in dollars, that earns the volume bonus. There is no volume minimum. */
+  bonusAtDollars: 100_000,
+  /** The same, short, for headings and stats. */
   bonusAt: "$100k",
+  /** The volume bonus: extra points, once, on the funding that takes the ISO's funded volume to
+   * `bonusAtDollars` (/our-assurances 3.7). */
+  bonusPoints: 1,
   /** Most points an ISO can add to a deal. 14 confirmed for Ventra (ISO Contractual Obligations
    * draft, 2026-11-27); /our-assurances states it as a contractual term. */
   maxPoints: 14,
   /** The statuses an ISO sees a deal move through. */
   dealSteps: ["Received", "Approved", "Contract sent", "Signed", "Funded"],
-  /** What a submission needs. Placeholder list: confirm the real stips. */
-  stips: [
+  /** The file itself, sent with every deal before the stips. Placeholder: confirm the application and
+   * the number of statement months (copied from Main Capital). */
+  submission: [
     "Signed application",
     "Last 3 months of business bank statements, plus month-to-date",
-    "Driver's license for each owner",
-    "Voided business check",
+  ],
+  /** What an ISO sends us to onboard: documents about the ISO, not a merchant. Sole proprietors are
+   * welcome, no LLC or corporation needed (Nick, 2026-12-03). */
+  onboardingDocs: [
+    { name: "W-9", outline: "w9", shows: "Name and tax ID" },
+    { name: "Driver's license or passport", outline: "license", shows: "Name and photo" },
+    { name: "Voided check", outline: "check", shows: "Routing and account numbers" },
+  ] satisfies OnboardingDoc[],
+  /** Optional free help for a new ISO, after an optional free strategy plan to start: calls with a technical
+   * manager, for training on our CRM or to walk through integrating it into the ISO's own system, then days
+   * of hands-on development help with that integration (Nick, 2026-12-03). */
+  techManager: { calls: 2, devDays: 2 },
+  /** Stips, as given in the deal guidelines (2026-12-03). */
+  stips: [
+    "Driver's license",
+    "Voided check",
+    "CC statement / AR, on request",
+    "Funding call / bank login",
+    "Proof of ownership, on request",
   ],
 };
 
@@ -54,6 +85,12 @@ export function dayList(days: Day[]): string {
 /** "Mon & Wed": the short form for stat headings. */
 export const shortDays = (days: Day[]) =>
   days.length > 2 ? `${days[0]}–${days[days.length - 1]}` : days.join(" & ");
+
+/** "an extra point" (or "2 extra points") */
+export const bonusPointsText = isoProgram.bonusPoints === 1 ? "an extra point" : `${isoProgram.bonusPoints} extra points`;
+
+/** "an extra point on the deal that takes you to $100k funded": the volume bonus, for running copy. */
+export const volumeBonus = `${bonusPointsText} on the deal that takes you to ${isoProgram.bonusAt} funded`;
 
 /** "9:30am to 6pm, Monday to Saturday" */
 export const underwriterAvailability = `${isoProgram.underwriterHours.open} to ${isoProgram.underwriterHours.close}, ${dayList(isoProgram.underwriterDays)}`;

@@ -7,7 +7,7 @@ The site is static except for `/api/contact` and `/api/partner`, which run on th
 
 - **Local:** copy `.env.example` to `.env` (gitignored) and fill it in. Both `pnpm dev` and `pnpm build && pnpm preview` read it (the adapter hands the values to wrangler at build time).
 - **Production build:** needs nothing. The Turnstile site key is public, so it is committed as the default in `astro.config.mjs`. A `PUBLIC_TURNSTILE_SITE_KEY` build variable overrides it.
-- **Production runtime** (Worker → Settings → Variables and Secrets, type *Secret*, or `npx wrangler secret put <NAME>`): `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `SIGNING_ENCRYPTION_KEY`, `BETTER_AUTH_SECRET`, `ADMIN_EMAILS`, `CONTACT_PHONE`, `CONTACT_CAREERS_EMAIL`. Use secrets, not plain variables: plain dashboard variables are wiped on each deploy, and nothing belongs in `wrangler.jsonc` since the repo is on GitHub.
+- **Production runtime** (Worker → Settings → Variables and Secrets, type *Secret*, or `npx wrangler secret put <NAME>`): `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `SIGNING_ENCRYPTION_KEY`, `BETTER_AUTH_SECRET`, `ADMIN_EMAILS`, `CONTACT_PHONE`. Use secrets, not plain variables: plain dashboard variables are wiped on each deploy, and nothing belongs in `wrangler.jsonc` since the repo is on GitHub.
 
 Until the runtime secrets are set, the endpoints return 500 and send nothing.
 

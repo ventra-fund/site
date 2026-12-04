@@ -1,0 +1,106 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Footer from "@/components/Footer.astro";
+import Turnstile from "@/components/Turnstile.astro";
+import { Button } from "@/ui/button";
+import { Input } from "@/ui/input";
+
+// Syndicate sign-in. A front-end only for now: there are no syndicate accounts, so
+// /api/syndicate/sign-in declines every attempt that passes Turnstile, 0.2–1 s after it arrives
+// (src/lib/server/syndicate-stub.ts).
+
+// Mirrors the contact form's pattern: the browser's own type="email" check would pass "me@localhost".
+const EMAIL_PATTERN = "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}";
+---
+<Layout title="Syndicate sign in">
+    {/* A full-viewport area with the form centred both ways. The padding is equal top and bottom so the
+         centre stays true, and tall enough that a short screen still clears the site header over the top. */}
+    <main class="flex min-h-screen w-full items-center justify-center px-4 py-24">
+        <div class="flex w-full max-w-sm flex-col gap-8">
+            <h1 class="text-[2.5rem] font-normal leading-[1.02] tracking-[-0.04em] text-balance">Syndicate sign in</h1>
+
+            <form data-sign-in-form novalidate class="relative flex flex-col gap-5">
+                <label class="flex flex-col gap-1.5 text-sm font-medium">
+                    Email
+                    <Input name="email" type="email" required maxlength="254" pattern={EMAIL_PATTERN} autocomplete="username" />
+                </label>
+
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <label for="syndicate-password" class="text-sm font-medium">Password</label>
+                        <a href="/syndicate/forgot-password" class="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Forgot password?</a>
+                    </div>
+                    <Input id="syndicate-password" name="password" type="password" required maxlength="1024" autocomplete="current-password" />
+                </div>
+
+                <p data-sign-in-error hidden role="alert" class="text-sm text-destructive"></p>
+
+                <Button type="submit" size="lg" class="w-full" data-sign-in-submit data-label="Sign in" disabled>Checking security…</Button>
+
+                {/* Field width (Turnstile's flexible size), hung just under Sign in and out of the flow: when the
+                     challenge shows, it appears below the form instead of pushing the centred form up. The visible
+                     widget (65px + the 20px gap) fits inside main's 6rem bottom padding, so it never reaches the footer. */}
+                <Turnstile action="syndicate-sign-in" size="flexible" class="absolute inset-x-0 top-full mt-5 block" />
+            </form>
+        </div>
+    </main>
+    <Footer />
+</Layout>
+
+<script>
+    import { setupValidation, showMessage, validateForm } from '@/lib/form';
+    import { gateOnTurnstile, releaseButton, takeTurnstileToken } from '@/lib/turnstile';
+
+    const form = document.querySelector<HTMLFormElement>('[data-sign-in-form]');
+    if (form) {
+        const widget = form.querySelector('turnstile-widget');
+        const button = form.querySelector<HTMLButtonElement>('[data-sign-in-submit]')!;
+        const errorEl = form.querySelector<HTMLElement>('[data-sign-in-error]')!;
+        const password = form.querySelector<HTMLInputElement>('input[name="password"]')!;
+        const showError = (msg: string) => showMessage(errorEl, msg);
+
+        // Turnstile starts as soon as the page loads (unlike the contact form, which waits for the first
+        // touch). Sign in stays disabled until it verifies: invisible first, visible fallback after 5s.
+        if (widget) gateOnTurnstile({ widget, button, onError: showError });
+
+        setupValidation(form);
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorEl.hidden = true;
+            if (!validateForm(form, errorEl)) return;
+
+            const token = widget ? takeTurnstileToken(widget) : undefined;
+            if (!token) { showError('Please complete the security check and try again.'); return; }
+
+            const data = new FormData(form);
+            button.disabled = true;
+            button.textContent = 'Signing in…';
+            try {
+                const res = await fetch('/api/syndicate/sign-in', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: String(data.get('email') ?? '').trim(),
+                        password: String(data.get('password') ?? ''),
+                        token,
+                    }),
+                });
+                const body = (await res.json().catch(() => ({}))) as { error?: string };
+                showError(
+                    res.status === 401 ? 'Incorrect email or password.'
+                    : body.error === 'verification_failed' ? 'The security check expired. Please try again.'
+                    : 'Something went wrong. Please try again.',
+                );
+            } catch {
+                showError('Something went wrong. Please check your connection and try again.');
+            } finally {
+                // A Turnstile token is single-use: gate Sign in on a fresh one before the next attempt.
+                releaseButton(button, widget, showError);
+            }
+            // Like any sign-in form after a failed attempt: keep the email, clear the password.
+            password.value = '';
+            password.focus();
+        });
+    }
+</script>

@@ -35,6 +35,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-tier-a: var(--tier-a);
+  --color-tier-b: var(--tier-b);
+  --color-tier-c: var(--tier-c);
 }
 
 :root {
@@ -61,6 +64,11 @@
   --chart-3: oklch(0.609 0.126 221.723);
   --chart-4: oklch(0.52 0.105 223.128);
   --chart-5: oklch(0.45 0.085 224.283);
+  /* Paper-grade column tints on /guidelines: equal lightness, three hues. Opaque, so the sticky
+     header row hides the rows scrolling under it. */
+  --tier-a: oklch(0.94 0.045 160);
+  --tier-b: oklch(0.94 0.035 225);
+  --tier-c: oklch(0.94 0.045 80);
   /* A length, not a bare 0: the radius-* scale above is calc()-derived and `0 - 2px` is invalid CSS. */
   --radius: 0px;
   --sidebar: oklch(0.985 0 0);
@@ -97,6 +105,9 @@
   --chart-3: oklch(0.609 0.126 221.723);
   --chart-4: oklch(0.52 0.105 223.128);
   --chart-5: oklch(0.45 0.085 224.283);
+  --tier-a: oklch(0.27 0.04 160);
+  --tier-b: oklch(0.27 0.04 225);
+  --tier-c: oklch(0.27 0.04 80);
   --sidebar: oklch(0.21 0.006 285.885);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.715 0.143 215.221);

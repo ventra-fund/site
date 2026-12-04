@@ -1,9 +1,10 @@
 ---
 // The statuses a deal moves through, as boxes joined by arrows: stacked with downward arrows below lg,
 // one row from lg up. (After the same strip on Main Capital's site.)
-// While it's on screen it loops: the cards' grainy aqua light (GlareCard) glides from the first step to
-// Funded, leaving the steps it passed softly lit, so the strip fills with a gradient toward Funded; the
-// arrows fill in as it goes. Then it all fades back and starts again.
+// While it's on screen it loops: the cards' grainy light (GlareCard) glides from the first step to
+// Funded, shading from blue to green as it goes and leaving the steps it passed softly lit, so the strip
+// fills with a gradient toward Funded; the arrows fill in as it goes. It rests on Funded, then it all
+// fades back and starts again.
 import { isoProgram } from "@/data/iso-program";
 
 interface Props {
@@ -38,11 +39,13 @@ const tone = (i: number) => {
   // with them. The loop starts when half the strip is on screen and stops once it's off screen, so it
   // always comes back from the start. With reduced motion the strip is drawn once, finished, and holds.
   // Without JS there's no light, and the CSS shows the arrows finished.
-  const HOLD_MS = 1500; // the light resting on the last step
+  const HOLD_MS = 1000; // the light resting on the last step (Funded), SOLID_MS of it turning solid
   const DARK_MS = 300; // nothing lit, after the fade and before the next run
   const FADE_IN_MS = 350;
   const STRENGTH = 0.3; // peak opacity of the light before grain, as on the cards
   const EDGE = 0.85; // peak opacity of the lit border, as on the cards
+  const LANDED = 0.6; // opacity of the light once it has settled on the last step (Funded)
+  const SOLID_MS = 500; // after landing, the last step's light turning to solid green
   const MAX_STEPS = 8; // boxes the shader knows about
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -53,8 +56,11 @@ const tone = (i: number) => {
 
   // The cards' light (same grain, same falloff), stretched into a band along the flow. Ahead of the
   // head it falls off like the card spotlight; behind it a trail stays lit, rising from the first step
-  // toward the head. Only the boxes are lit: inside, grainy light in --glow-color; on their 1px border,
-  // a smooth one in --glow-edge-color.
+  // toward the head. Only the boxes are lit: inside, grainy light; on their 1px border, a smooth one.
+  // Both shade along the flow, from --glow-from / --glow-edge-from at the start of the first box to
+  // --glow-to / --glow-edge-to at the end of the last. As the head settles on the last step, that whole
+  // box fills in full --glow-to at LANDED strength, and its border lights fully. Once it has landed,
+  // the grain gives way to solid --glow-to over SOLID_MS.
   const FRAGMENT = `
     #ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
@@ -70,9 +76,14 @@ const tone = (i: number) => {
     uniform vec2 u_axis;             // (1, 0) for a row, (0, 1) for a column
     uniform vec2 u_radius;           // falloff along and across the flow, CSS px
     uniform float u_start;           // where the flow begins, along the axis
+    uniform float u_end;             // where it ends, along the axis
     uniform float u_level;           // fade, 0..1
-    uniform vec3 u_color;
-    uniform vec3 u_edge;
+    uniform float u_arrive;          // the head settling on the last step, 0..1
+    uniform float u_solid;           // the last step's light turning solid after landing, 0..1
+    uniform vec3 u_color_from;       // the light, at the start of the flow and at its end
+    uniform vec3 u_color_to;
+    uniform vec3 u_edge_from;        // the lit border, likewise
+    uniform vec3 u_edge_to;
 
     float hash(vec2 p) {
       vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -84,6 +95,8 @@ const tone = (i: number) => {
       vec2 px = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) / u_dpr;
       float inside = 0.0;
       float border = 0.0;
+      float landed = 0.0;
+      float solid = 0.0;
       for (int i = 0; i < ${MAX_STEPS}; i++) {
         if (i >= u_count) break;
         vec4 b = u_boxes[i];
@@ -91,6 +104,10 @@ const tone = (i: number) => {
           inside = 1.0;
           float e = min(min(px.x - b.x, b.z - px.x), min(px.y - b.y, b.w - px.y));
           border = 1.0 - step(1.0, e);
+          if (i == u_count - 1) {
+            landed = u_arrive;
+            solid = u_solid;
+          }
         }
       }
       if (inside == 0.0 || u_level <= 0.0) {
@@ -106,12 +123,19 @@ const tone = (i: number) => {
       float travelled = max(dot(u_head, u_axis) - u_start, 1.0);
       float progress = clamp((dot(px, u_axis) - u_start) / travelled, 0.0, 1.0);
       float trail = step(along, 0.0) * mix(0.2, 0.45, progress) * spread;
-      float light = max(glow, trail) * u_level;
+      float light = max(max(glow, trail), landed) * u_level;
+
+      float shade = max(clamp((dot(px, u_axis) - u_start) / max(u_end - u_start, 1.0), 0.0, 1.0), landed);
+      vec3 color = mix(u_color_from, u_color_to, shade);
+      vec3 edge = mix(u_edge_from, u_edge_to, shade);
+      float strength = mix(${STRENGTH.toFixed(2)}, ${LANDED.toFixed(2)}, landed);
+      float edgeStrength = mix(${EDGE.toFixed(2)}, 1.0, landed);
 
       // Grain is fixed to the strip, one cell per CSS px, as on the cards.
       float grain = hash(floor(px));
-      float a = mix(${STRENGTH.toFixed(2)} * light * (0.3 + 1.4 * grain), ${EDGE.toFixed(2)} * light, border);
-      gl_FragColor = vec4(mix(u_color, u_edge, border) * a, a);
+      float fill = mix(strength * light * (0.3 + 1.4 * grain), light, solid);
+      float a = min(mix(fill, edgeStrength * light, border), 1.0);
+      gl_FragColor = vec4(mix(color, edge, border) * a, a);
     }
   `;
 
@@ -126,8 +150,9 @@ const tone = (i: number) => {
     return [r / 255, g / 255, b / 255];
   };
 
-  // The light, on a canvas over the boxes' backgrounds. draw(at, level): `at` is the head's position
-  // in steps (0 = first box's centre, 1 = the second's, ...), `level` the fade. Redraws itself on resize.
+  // The light, on a canvas over the boxes' backgrounds. draw(at, level, solid): `at` is the head's
+  // position in steps (0 = first box's centre, 1 = the second's, ...), `level` the fade, `solid` how far
+  // the last box has turned solid. Redraws itself on resize.
   const mountLight = (stage: HTMLElement, list: HTMLElement, steps: HTMLElement[]) => {
     const canvas = document.createElement("canvas");
     canvas.className = "deal-flow-light";
@@ -164,15 +189,22 @@ const tone = (i: number) => {
     const uAxis = u("u_axis");
     const uRadius = u("u_radius");
     const uStart = u("u_start");
+    const uEnd = u("u_end");
     const uLevel = u("u_level");
+    const uArrive = u("u_arrive");
+    const uSolid = u("u_solid");
     const stageStyle = getComputedStyle(stage);
-    gl.uniform3f(u("u_color"), ...toRgb(stageStyle.getPropertyValue("--glow-color")));
-    gl.uniform3f(u("u_edge"), ...toRgb(stageStyle.getPropertyValue("--glow-edge-color")));
+    const colorUniform = (uniform: string, property: string) =>
+      gl.uniform3f(u(uniform), ...toRgb(stageStyle.getPropertyValue(property)));
+    colorUniform("u_color_from", "--glow-from");
+    colorUniform("u_color_to", "--glow-to");
+    colorUniform("u_edge_from", "--glow-edge-from");
+    colorUniform("u_edge_to", "--glow-edge-to");
 
     let dpr = 1;
     let lost = false;
     let centres: [number, number][] = [];
-    let state = { at: 0, level: 0 };
+    let state = { at: 0, level: 0, solid: 0 };
 
     // Box geometry, in CSS px from the stage's top-left: where the head goes, and how far the light reaches.
     const measure = () => {
@@ -196,6 +228,8 @@ const tone = (i: number) => {
       gl.uniform2f(uAxis, column ? 0 : 1, column ? 1 : 0);
       gl.uniform2f(uRadius, pitch * 1.1, across * 1.5);
       gl.uniform1f(uStart, column ? top : left);
+      const [, , lastRight, lastBottom] = rects[rects.length - 1];
+      gl.uniform1f(uEnd, column ? lastBottom : lastRight);
     };
 
     const render = () => {
@@ -212,6 +246,10 @@ const tone = (i: number) => {
       const [x0, y0] = centres[i];
       const [x1, y1] = centres[Math.min(i + 1, last)];
       gl.uniform2f(uHead, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f);
+      // The last step fills in over the second half of the head's approach, done as it lands.
+      const arrive = Math.min(Math.max((at - (last - 0.5)) / 0.5, 0), 1);
+      gl.uniform1f(uArrive, last ? arrive * arrive * (3 - 2 * arrive) : 1);
+      gl.uniform1f(uSolid, state.solid);
       gl.uniform1f(uLevel, state.level);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uDpr, dpr);
@@ -235,8 +273,8 @@ const tone = (i: number) => {
     stage.prepend(canvas);
 
     return {
-      draw(at: number, level: number) {
-        state = { at, level };
+      draw(at: number, level: number, solid: number) {
+        state = { at, level, solid };
         render();
       },
     };
@@ -269,14 +307,15 @@ const tone = (i: number) => {
       const playing = t < lit;
       setPlay(playing);
       const level = playing ? Math.min(1, t / FADE_IN_MS) : Math.max(0, 1 - (t - lit) / reset);
-      light?.draw(Math.min(t, lit) / beat, level);
+      const solid = Math.min(1, Math.max(0, (t - last * beat) / SOLID_MS));
+      light?.draw(Math.min(t, lit) / beat, level, solid * solid * (3 - 2 * solid));
       frame = requestAnimationFrame(tick);
     };
     // Reduced motion: the finished strip, held.
     const still = () => {
       frame = 0;
       setPlay(true);
-      light?.draw(last, 1);
+      light?.draw(last, 1, 1);
     };
     const begin = () => {
       if (light === undefined) light = mountLight(stage, list, steps);
@@ -288,7 +327,7 @@ const tone = (i: number) => {
       cancelAnimationFrame(frame);
       frame = 0;
       setPlay(false);
-      light?.draw(0, 0);
+      light?.draw(0, 0, 0);
     };
 
     new IntersectionObserver(
@@ -305,9 +344,12 @@ const tone = (i: number) => {
   /* The stage holds the light's canvas behind the list. Paint order inside it: the boxes' backgrounds
      and borders, then the light over them (z-index 1), then labels and arrows (z-index 2). */
   .deal-flow-stage {
-    /* The cards' palette (GlareCard): the hero's cyan glow for the light, its deeper teal for the border. */
-    --glow-color: #1ac8eb;
-    --glow-edge-color: #2b97ba;
+    /* The light shades from blue at the first step to green at Funded; the lit border is a deeper shade
+       of each. */
+    --glow-from: #3b82f6;
+    --glow-edge-from: #2563eb;
+    --glow-to: #4ade80;
+    --glow-edge-to: #22c55e;
     position: relative;
     isolation: isolate;
   }

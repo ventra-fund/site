@@ -8,24 +8,46 @@ import Section from "@/components/page/Section.astro";
 import { Input } from "@/ui/input";
 import { navMenus, utilityLinks } from "@/data/nav";
 import { productPages } from "@/data/product-pages";
-import { industries } from "@/data/industries";
+import { industries, morePreferred, restricted } from "@/data/industries";
 import { articles } from "@/data/articles";
 import { faqGroups } from "@/data/faqs";
 import { partnerPrograms } from "@/data/partner-programs";
+import { sheet, TBD, tiers, underwritingRequirements } from "@/data/guidelines";
+import { isoProgram } from "@/data/iso-program";
 
 interface Entry { title: string; href: string; section: string; text: string }
 
 const entries: Entry[] = [
   { title: "Home", href: "/", section: "Pages", text: "ISO-only small business funding. We never go direct to your merchants." },
   { title: "Onboard with Ventra Fund", href: "/partner", section: "Pages", text: "Become an ISO partner: one short form and a call. No volume minimum." },
+  {
+    title: "New ISOs",
+    href: "/new-isos",
+    section: "Pages",
+    text: [
+      "Sole prop OK. Onboarding documents, an optional free strategy plan to start, free CRM training calls with a technical manager, and development days to integrate the CRM into your own system",
+      ...isoProgram.onboardingDocs.map((d) => `${d.name}: ${d.shows}`),
+    ].join(". "),
+  },
   { title: "Compare products", href: "/capital", section: "Pages", text: "Every product you can submit, side by side: amounts, terms and minimums." },
+  {
+    title: "Deal guidelines",
+    href: "/guidelines",
+    section: "Pages",
+    text: [
+      "Minimums, max advance, factor rates, preferred and restricted industries, and stips.",
+      ...tiers.map((t) => t.name),
+      ...sheet.map((row) => [row.term, ...new Set((row.values ?? []).filter((v) => v !== TBD))].join(": ")),
+      ...industries.map((i) => i.name), ...morePreferred, ...restricted, ...underwritingRequirements, ...isoProgram.stips,
+    ].join(". "),
+  },
   ...productPages.map((p) => ({ title: p.product.title, href: `/capital/${p.slug}`, section: "Products", text: `${p.product.description} ${p.howItWorks}` })),
   ...industries.map((i) => ({ title: `${i.name} deals`, href: `/who-we-fund/${i.slug}`, section: "What we fund", text: `${i.intro} ${i.uses.join(", ")}` })),
   ...partnerPrograms.map((p) => ({ title: p.name, href: `/partners/${p.slug}`, section: "Partners", text: p.intro })),
   ...articles.map((a) => ({ title: a.title, href: `/resources/${a.slug}`, section: a.category, text: a.excerpt })),
   ...faqGroups.flatMap((g) => g.items.map((f) => ({ title: f.q, href: `/why-us/faq#${g.id}`, section: "FAQ", text: [...f.a, ...(f.list ?? [])].join(" ") }))),
 ];
-// Site map links not already covered above (About, Why Us, Careers, …).
+// Site map links not already covered above (About, Why Us, …).
 const seen = new Set(entries.map((e) => e.href));
 for (const { href, label } of [...utilityLinks, ...navMenus.flatMap((m) => m.links)]) {
   if (!seen.has(href) && href !== "/search") {

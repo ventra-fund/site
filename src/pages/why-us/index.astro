@@ -3,9 +3,7 @@ import PageShell from "@/components/page/PageShell.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import Section from "@/components/page/Section.astro";
 import FeatureTiles from "@/components/page/FeatureTiles.astro";
-import Photo from "@/components/page/Photo.astro";
 import DealFlow from "@/components/DealFlow.astro";
-import { photos } from "@/data/photos";
 import CtaBand from "@/components/page/CtaBand.astro";
 import PillLink from "@/components/page/PillLink.astro";
 import { dayList, isoProgram, shortDays, underwriterAvailability } from "@/data/iso-program";
@@ -13,18 +11,15 @@ import { CalendarCheck, MessageSquareText, RefreshCw, Timer } from "@lucide/astr
 ---
 
 <PageShell title="Why Ventra Fund">
-  <PageHero eyebrow="For ISOs" title="Why ISOs send us their deals" cta={{ href: "/partner", label: "Onboard now" }} secondary={{ href: "/why-us/how-it-works", label: "How submissions work" }}>
+  <PageHero title="Why ISOs send us their deals" cta={{ href: "/partner", label: "Onboard now" }} secondary={{ href: "/why-us/how-it-works", label: "How submissions work" }}>
     <p>We're a funder that works only through brokers. That changes how we treat your file, your merchant and your commission.</p>
   </PageHero>
 
   <Section>
-    <div class="grid items-center gap-10 lg:grid-cols-2">
-      <div class="flex flex-col gap-5">
-        <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">We don't compete with you</h2>
-        <p class="text-lg text-muted-foreground">We have no sales floor and no direct-to-merchant channel. Every merchant you submit stays yours, funded or declined: we never market to them or contact them on our own, and the verification call is made in your name. We don't shop your file to other funders.</p>
-        <PillLink href="/who-we-fund" variant="outline" class="self-start">Deal guidelines</PillLink>
-      </div>
-      <Photo photo={photos.brokerCall} class="aspect-square" />
+    <div class="flex max-w-3xl flex-col gap-5">
+      <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">We don't compete with you</h2>
+      <p class="text-lg text-muted-foreground">We have no sales floor and no direct-to-merchant channel. Every merchant you submit stays yours, funded or declined: we never market to them or contact them on our own, and the verification call is made in your name. We don't shop your file to other funders.</p>
+      <PillLink href="/guidelines" variant="outline" class="self-start">Deal guidelines</PillLink>
     </div>
   </Section>
 

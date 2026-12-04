@@ -3,7 +3,6 @@
 // from the comparison table; this file only holds the prose. FAQs live in faqs.ts under the same slug.
 // Written for the ISO submitting the deal: "you" is the ISO, the business is "your merchant".
 import { fundingProducts, productSlug, type FundingProduct } from "@/data/funding-products";
-import { photos, type Photo } from "@/data/photos";
 
 export interface ProductPage {
   slug: string;
@@ -12,7 +11,6 @@ export interface ProductPage {
   heading: string;
   /** Singular, used mid-sentence in section headings ("How a merchant cash advance works"). */
   noun: string;
-  image: Photo;
   /** How the product works for the merchant, from submission to funding. */
   howItWorks: string;
   /** Why it's an easy product to place. */
@@ -32,7 +30,6 @@ const content: Record<string, Content> = {
   "merchant-cash-advances": {
     heading: "Merchant cash advances for B and C paper",
     noun: "a merchant cash advance",
-    image: photos.grocerStorefront,
     howItWorks: "We size the advance from the merchant's recent deposits, not their credit score alone. Once they accept, the funds land in their account and a set share of each day's or week's deposits goes toward the total. There's no fixed term and no monthly payment.",
     advantages: [
       { title: "Revenue first", text: "Steady deposits can carry a file with a lower credit score." },
@@ -47,7 +44,6 @@ const content: Record<string, Content> = {
   consolidations: {
     heading: "Consolidations for stacked merchants",
     noun: "a consolidation",
-    image: photos.consolidation,
     howItWorks: "Send the merchant's open positions: who they owe, the balances and the payment schedules. We structure one advance that pays them off, with a single remittance on a schedule that fits their revenue.",
     advantages: [
       { title: "One payment", text: "A single withdrawal instead of several." },
@@ -66,7 +62,7 @@ const content: Record<string, Content> = {
     },
     uses: ["Paying off stacked advances", "Combining positions from several funders", "Reducing daily withdrawals"],
     goodFitIf: ["Your merchant has two or more open advances", "Daily withdrawals are squeezing their cash flow", "They've been in business a year or more"],
-    example: "A trucking company you work with carries three advances with daily withdrawals. A consolidation turns them into one weekly payment, and the difference goes toward fuel and maintenance.",
+    example: "An HVAC company you work with carries three advances with daily withdrawals. A consolidation turns them into one weekly payment, and the difference goes toward parts and payroll.",
   },
 };
 

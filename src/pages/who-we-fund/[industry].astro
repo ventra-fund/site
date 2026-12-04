@@ -4,7 +4,6 @@ import PageHero from "@/components/page/PageHero.astro";
 import Section from "@/components/page/Section.astro";
 import NumberedGrid from "@/components/page/NumberedGrid.astro";
 import CheckList from "@/components/page/CheckList.astro";
-import Photo from "@/components/page/Photo.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
 import { industries, type Industry } from "@/data/industries";
 import { productPages } from "@/data/product-pages";
@@ -27,7 +26,7 @@ const recommended = industry.products.map((slug) => {
 ---
 
 <PageShell title={`${industry.name} deals`}>
-  <PageHero eyebrow={`Deal guidelines · ${industry.name}`} title={industry.heading} cta={{ href: "/partner", label: "Onboard now" }} secondary={{ href: "/who-we-fund", label: "All industries" }} image={industry.image}>
+  <PageHero title={industry.heading} cta={{ href: "/partner", label: "Onboard now" }} secondary={{ href: "/who-we-fund", label: "All industries" }}>
     <p>{industry.intro} Here's what we look at, and what to submit.</p>
   </PageHero>
 
@@ -36,13 +35,10 @@ const recommended = industry.products.map((slug) => {
   </Section>
 
   <Section tone="muted">
-    <div class="grid items-center gap-10 lg:grid-cols-2">
-      <Photo photo={industry.usesImage} class="aspect-square" />
-      <div class="flex flex-col gap-6">
-        <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">How {industry.audience} use the funds</h2>
-        <CheckList items={industry.uses} />
-        <p class="border-l-4 border-primary pl-5 text-lg text-muted-foreground">{industry.example}</p>
-      </div>
+    <div class="flex max-w-3xl flex-col gap-6">
+      <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">How {industry.audience} use the funds</h2>
+      <CheckList items={industry.uses} />
+      <p class="border-l-4 border-primary pl-5 text-lg text-muted-foreground">{industry.example}</p>
     </div>
   </Section>
 
@@ -71,6 +67,9 @@ const recommended = industry.products.map((slug) => {
         "An active business checking account",
       ]}
     />
+    {industry.preferredRevenue && (
+      <p class="text-base text-foreground"><strong class="font-semibold">Preferred:</strong> {industry.preferredRevenue} in monthly revenue.</p>
+    )}
     <p class="text-sm text-muted-foreground italic">Requirements vary by product; these are the lowest across our options.</p>
   </Section>
 

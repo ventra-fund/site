@@ -1,10 +1,8 @@
 ---
-// Top of a content page: eyebrow, H1, intro (slot), up to two calls to action, and an optional photo
-// beside it on wide screens. Pass four photos for a 2x2 collage instead. After Main Capital's style: a
-// large, light headline in plain black, and pill buttons.
+// Top of a content page: H1, intro (slot) and up to two calls to action. After Main Capital's style: a
+// large, light headline in plain black, and pill buttons. No label above the headline (Nick: a bad
+// design choice). `align="center"` centers the hero.
 import PillLink from "./PillLink.astro";
-import Photo from "./Photo.astro";
-import type { Photo as PhotoData } from "@/data/photos";
 
 interface Cta {
   href: string;
@@ -12,28 +10,24 @@ interface Cta {
 }
 
 interface Props {
-  eyebrow?: string;
   title: string;
   cta?: Cta;
   secondary?: Cta;
-  /** Omit for a text-only hero. */
-  image?: PhotoData | PhotoData[];
+  align?: "start" | "center";
   class?: string;
 }
 
-const { eyebrow, title, cta, secondary, image, class: className } = Astro.props;
-// The photo column is 2/5 of the max-w-6xl header from lg up, full width below.
-const sizes = "(min-width: 1024px) 27rem, (min-width: 768px) calc(100vw - 8rem), calc(100vw - 2rem)";
-const collageSizes = "(min-width: 1024px) 14rem, (min-width: 768px) calc(50vw - 4rem), calc(50vw - 1rem)";
+const { title, cta, secondary, align = "start", class: className } = Astro.props;
 ---
 
-<header class:list={["mx-auto grid w-[calc(100%-2rem)] max-w-6xl items-center gap-10 md:w-[calc(100%-8rem)]", image && "lg:grid-cols-[3fr_2fr]", className]}>
-  <div class="flex flex-col gap-6">
-    {eyebrow && <p class="text-sm font-medium text-muted-foreground">{eyebrow}</p>}
+<header class:list={["mx-auto grid w-[calc(100%-2rem)] max-w-6xl items-center gap-10 md:w-[calc(100%-8rem)]", className]}>
+  <div class:list={["flex flex-col gap-6", align === "center" && "items-center text-center"]}>
     <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.02] tracking-[-0.04em] text-balance">{title}</h1>
-    <div class="flex max-w-2xl flex-col gap-4 text-lg text-muted-foreground">
-      <slot />
-    </div>
+    {Astro.slots.has("default") && (
+      <div class="flex max-w-2xl flex-col gap-4 text-lg text-muted-foreground">
+        <slot />
+      </div>
+    )}
     {(cta || secondary) && (
       <div class="mt-2 flex flex-wrap gap-3">
         {cta && <PillLink href={cta.href}>{cta.label}</PillLink>}
@@ -41,9 +35,4 @@ const collageSizes = "(min-width: 1024px) 14rem, (min-width: 768px) calc(50vw - 
       </div>
     )}
   </div>
-  {Array.isArray(image) ? (
-    <div class="grid grid-cols-2 gap-2">
-      {image.map((photo) => <Photo photo={photo} sizes={collageSizes} eager />)}
-    </div>
-  ) : image && <Photo photo={image} sizes={sizes} eager />}
 </header>

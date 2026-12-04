@@ -67,7 +67,7 @@ Researched November 2026. This plan covers which pages and posts to build so ven
   - bank statements
   - seasonal cash flow
   - factor rates / APR
-- **Other pages:** FAQ, how it works, transparent pricing, partner programs, about, leadership, reviews.
+- **Other pages:** FAQ, how it works, transparent pricing, partner programs, about, reviews.
 
 **Checked against the live site on Nov 9–10, 2026:**
 

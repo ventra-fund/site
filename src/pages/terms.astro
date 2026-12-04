@@ -1,40 +1,49 @@
 ---
 import LegalPage from '@/components/LegalPage.astro';
 import type { LegalSection, Overview } from '@/components/legal-overview';
+import Handshake from '@lucide/astro/icons/handshake';
+import FolderLock from '@lucide/astro/icons/folder-lock';
 import BriefcaseBusiness from '@lucide/astro/icons/briefcase-business';
-import Mail from '@lucide/astro/icons/mail';
 import Signature from '@lucide/astro/icons/signature';
-import MapPin from '@lucide/astro/icons/map-pin';
 import ClipboardList from '@lucide/astro/icons/clipboard-list';
-import Gavel from '@lucide/astro/icons/gavel';
-import Phone from '@lucide/astro/icons/phone';
 import ShieldCheck from '@lucide/astro/icons/shield-check';
+import Scale from '@lucide/astro/icons/scale';
+import Lock from '@lucide/astro/icons/lock';
+import Mail from '@lucide/astro/icons/mail';
+import Phone from '@lucide/astro/icons/phone';
 
-// signing (src/lib/signing-config.ts). docs/privacy-terms-checklist.md.
+// Website terms for the people the site is written for: ISOs and brokers (the site is ISO-only).
+// The ISO relationship itself lives in the signed ISO Sales Agent Agreement and the commitments on
+// /our-assurances; these terms point there and must never contradict them (the agreement controls).
+// "What we ask of you" repeats the ISO's responsibilities from /our-assurances, so keep the two in
+// step. Counsel reviews both before launch. Confidential pricing (section 6) is new here and is not
+// yet in the ISO agreement draft.
 
 const overview: Overview = {
   groups: [
     {
-      title: 'What we provide',
+      title: 'How we work',
       items: [
-        { icon: BriefcaseBusiness, label: 'Business use only', detail: 'Our financing is for business purposes, never personal use.' },
-        { icon: MapPin, label: 'US businesses', detail: 'We work with businesses based in the United States.' },
-        { icon: ShieldCheck, label: 'No hard credit pull', detail: 'Applying involves no credit check. Signing involves a soft inquiry only.' },
-        { icon: Signature, label: 'No commitment until signed', detail: "An approval isn't a commitment to fund until a funding agreement is signed." },
+        { icon: Handshake, label: 'Through ISOs only', detail: 'We fund businesses only through ISOs, never directly.' },
+        { icon: FolderLock, label: 'Your merchants stay yours', detail: "Funded or declined, with no time limit. We never market to them or shop their files." },
+        { icon: BriefcaseBusiness, label: 'Business funding', detail: 'For US businesses and business purposes, never for consumers.' },
+        { icon: Signature, label: 'Funded once signed', detail: "An approval isn't a commitment until the merchant signs its funding agreement." },
       ],
     },
     {
       title: 'What we ask of you',
       items: [
-        { icon: ClipboardList, label: 'Accurate information', detail: 'What you tell us must be true and complete.' },
-        { icon: Gavel, label: 'Authority to sign', detail: 'You must be authorized to act for the business.' },
+        { icon: ClipboardList, label: 'Accurate files', detail: 'Applications and documents are true, complete and unaltered.' },
+        { icon: ShieldCheck, label: "Your merchant's authorization", detail: 'For every submission and every credit check.' },
+        { icon: Scale, label: 'The laws that apply to you', detail: 'Broker registration, disclosure, telemarketing, email and privacy laws.' },
+        { icon: Lock, label: 'Pricing stays private', detail: 'Buy rates and factor rates we share are for your firm only.' },
       ],
     },
     {
       title: 'How we contact you',
       items: [
-        { icon: Mail, label: 'Email', detail: 'Updates about your application.' },
-        { icon: Phone, label: 'Calls or texts', detail: 'About your application, at the number you provide.' },
+        { icon: Mail, label: 'Email', detail: 'Onboarding, deal decisions, commission confirmations and notices.' },
+        { icon: Phone, label: 'Calls or texts', detail: 'At the number you give us, about the same.' },
       ],
     },
   ],
@@ -44,57 +53,90 @@ const sections: LegalSection[] = [
   {
     heading: 'Agreement to these terms',
     body: [
-      'By using the Ventra Fund website, applications, and services ("Services"), you agree to these Terms of Service ("Terms"). If you do not agree, do not use the Services.',
-      'You must be at least 18 years old and authorized to act on behalf of the business you represent. By submitting or signing an application, you confirm that you have the legal authority to bind that business.',
-      'We may update these Terms from time to time. Material changes will be posted on this page with a revised "Last updated" date. Your continued use of the Services after changes take effect constitutes acceptance of the new Terms.',
+      'These Terms of Service ("Terms") cover the Ventra Fund website and the forms on it (the "Services"). They are written for ISOs and commercial finance brokers ("you"), the only partners we fund through. By using the Services, you agree to these Terms. If you do not agree, do not use the Services.',
+      'You must be at least 18 years old and authorized to act for the firm you represent. When you use the Services for a firm, these Terms bind that firm too.',
+      'We may update these Terms from time to time. Changes are posted on this page with a new "Last updated" date. Your continued use of the Services after a change takes effect means you accept it.',
     ],
   },
   {
-    heading: 'Our service',
+    heading: 'Who we work with',
     body: [
-      'Our service includes: (a) an online application that collects business and financial information; (b) review of the information and bank statements you provide; and (c) for approved applications, a link to confirm your details and sign electronically.',
-      // The link is the credit LocationIQ's free plan asks for, in their wording.
+      'Ventra Fund funds businesses only through ISOs. We have no sales floor and do not take applications from business owners directly. If you own a business and found us on your own, please ask your broker to submit your file.',
+      'Nothing on this website is an offer of funding to any business. Program details on the site, such as points, commission days, underwriting hours and renewal terms, are summaries. The ISO agreement you sign, and the written commission confirmation we send before each deal funds, control.',
+    ],
+  },
+  {
+    heading: 'Your ISO agreement',
+    body: [
+      'Using the website or sending the onboarding form does not make you a Ventra ISO. You become one once we accept your onboarding documents and we both sign our ISO Sales Agent Agreement.',
       {
-        text: 'The application suggests addresses as you type, using a third-party address-lookup service. The suggestions are a convenience and are not verified by us; you are responsible for confirming that the addresses you submit are accurate and complete.',
-        link: { label: 'Search by LocationIQ.com', href: 'https://locationiq.com' },
+        text: 'Every ISO agreement includes our ISO Contractual Commitments Schedule, which covers merchant protection, renewals, commission, clawbacks and termination. We publish it in full. If these Terms and your signed agreement disagree, your agreement controls.',
+        link: { label: 'Read our ISO Contractual Obligations', href: '/our-assurances' },
       },
-      'An approval of your application is not a commitment to fund. Financing is committed only once a funding agreement is signed and all of its conditions are satisfied, including verification of your identity and your business.',
-      'Applying does not involve a credit check. When you sign an approved application, you authorize a soft credit inquiry, which does not affect your credit score. We never run a hard pull.',
-      'All financing we offer is commercial financing for business purposes only. It is not a consumer loan, personal loan, or consumer credit product. By applying, you certify that the financing will be used solely for business purposes.',
+      'You are an independent business. Nothing in these Terms makes you our employee, agent or partner, and you may not present yourself as Ventra Fund.',
+    ],
+  },
+  {
+    heading: 'Submitting deals',
+    body: [
+      'Each time you submit a merchant, you confirm that the merchant authorized you to send us its file and to have us run the credit checks its application describes, and that the application and every document in the file are true, complete and unaltered to the best of your knowledge.',
+      'You describe our funding and its terms accurately, deliver our disclosures and contracts to the merchant unaltered, and follow the commercial financing disclosure, broker registration, telemarketing, email and privacy laws that apply to you.',
+      'Our funding is commercial: the purchase of a business\'s future receivables, for business purposes only. It is not a consumer loan or consumer credit product. Do not submit a deal whose funds are meant for personal, family or household use.',
+    ],
+  },
+  {
+    heading: 'Decisions and funding',
+    body: [
+      'We decide every deal ourselves and may approve, decline or change any transaction before funding. Every decline comes with the reason.',
+      'An approval is not a commitment to fund. A deal funds only once the merchant signs its funding agreement and every condition is met, including verification of the business and its owners. The verification call is made in your name.',
+      'We never shop your file to other funders, never market to your merchants, and never contact them on our own.',
+    ],
+  },
+  {
+    heading: 'Confidential pricing',
+    body: [
+      'Buy rates, factor rates and other pricing we share with you privately are confidential. Use them only to place deals with us, and do not publish them or share them outside your firm. You may always show a merchant the terms of its own offer.',
+    ],
+  },
+  {
+    heading: 'Using the website',
+    body: [
+      'Use the Services to learn about our ISO program, onboard, and reach our team. Do not scrape the site or the contact details it reveals, get around its bot checks or rate limits, or send us information about anyone without the authority to do so.',
+      'Our name, logo and site content belong to Ventra Fund. Use them only in marketing materials we have approved.',
     ],
   },
   {
     heading: 'Electronic communications',
     body: [
-      'You agree to receive communications about your application electronically, including by email. We may also call or text the phone number you provide about your application.',
+      'You agree to receive our communications electronically, by email to the address you give us. These include onboarding requests, deal decisions, commission confirmations and statements, and notices. We may also call or text the number you give us about your onboarding, your deals and your commission.',
     ],
   },
   {
     heading: 'Limitation of liability',
     body: [
-      'To the fullest extent permitted by law, Ventra Fund and its affiliates, officers, employees, and agents are not liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits, data, or business opportunities, arising from or related to your use of the Services.',
-      'Our total liability for any claim arising from these Terms or the Services shall not exceed the greater of (a) the fees you paid to us in the twelve months preceding the claim, or (b) $100.',
-      'We do not guarantee that any financing offer will be presented, that any offer will be funded, or that the Services will be uninterrupted or error-free. The Services are provided "as is" and "as available" without warranties of any kind.',
+      'To the fullest extent permitted by law, Ventra Fund and its affiliates, officers, employees and agents are not liable for any indirect, incidental, special, consequential or punitive damages, including loss of profits, data or business opportunities, arising from or related to your use of the Services. Our total liability for any claim arising from these Terms or the Services is limited to $100.',
+      'The Services are provided "as is" and "as available", without warranties of any kind. We do not guarantee that any deal will be approved or funded, or that the Services will be uninterrupted or error-free.',
+      'This section covers the website only. It does not limit what we owe you under a signed ISO agreement, including commission you have earned.',
     ],
   },
   {
     heading: 'Disputes',
     body: [
-      'We each agree to bring any claim individually, not as part of a class action or representative proceeding. If any provision of these Terms is found unenforceable, the remaining provisions remain in effect.',
+      'Disputes under a signed ISO agreement follow that agreement. For any other claim about the Services, we each agree to bring it individually, not as part of a class action or representative proceeding. If any provision of these Terms is found unenforceable, the remaining provisions stay in effect.',
     ],
   },
   {
     heading: 'Contact',
-    body: ['Ventra Fund. Reach us by phone, or through the contact form on our website.'],
-    contacts: ['phone'],
+    body: ['Ventra Fund. For questions about these Terms or our ISO program, call us, email our partner team, or use the contact form on our website.'],
+    contacts: ['phone', 'partners'],
   },
 ];
 ---
 
 <LegalPage
   title="Terms of Service"
-  lede="The terms that govern your use of Ventra Fund."
-  lastUpdated="October 4, 2026"
+  lede="The terms for using our website and sending us deals."
+  lastUpdated="December 4, 2026"
   sections={sections}
   overview={overview}
 />

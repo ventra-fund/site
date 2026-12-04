@@ -1,6 +1,5 @@
 ---
 import type { Article } from "@/data/articles";
-import Photo from "./Photo.astro";
 
 interface Props {
   article: Article;
@@ -10,9 +9,8 @@ const { article } = Astro.props;
 const date = new Date(article.date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
 
-<article data-category={article.category} class="flex flex-col gap-4 border border-border bg-card">
-  <Photo photo={article.image} sizes="(min-width: 768px) 24rem, calc(100vw - 2rem)" class="aspect-video" />
-  <div class="flex flex-1 flex-col gap-3 p-6 pt-2">
+<article data-category={article.category} class="flex flex-col border border-border bg-card">
+  <div class="flex flex-1 flex-col gap-3 p-6">
     <p class="text-sm text-muted-foreground">{article.category} · <time datetime={article.date}>{date}</time></p>
     <h3 class="text-xl font-medium tracking-[-0.02em]">{article.title}</h3>
     <p class="text-base text-muted-foreground">{article.excerpt}</p>

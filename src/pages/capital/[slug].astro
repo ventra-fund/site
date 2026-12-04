@@ -30,7 +30,7 @@ const others = productPages.filter((p) => p.slug !== page.slug);
 ---
 
 <PageShell title={product.title}>
-  <PageHero eyebrow={product.category} title={page.heading} cta={{ href: "/partner", label: "Onboard now" }} secondary={{ href: "/capital", label: "Compare products" }} image={page.image}>
+  <PageHero title={page.heading} cta={{ href: "/partner", label: "Onboard now" }} secondary={{ href: "/capital", label: "Compare products" }}>
     <p>{product.description}</p>
   </PageHero>
 
@@ -86,7 +86,7 @@ const others = productPages.filter((p) => p.slug !== page.slug);
           ]}
         />
         <p class="text-sm text-muted-foreground italic">Additional underwriting criteria apply.</p>
-        <PillLink href="/who-we-fund" variant="outline" class="self-start">Deal guidelines</PillLink>
+        <PillLink href="/guidelines" variant="outline" class="self-start">Deal guidelines</PillLink>
       </div>
     </div>
     <p class="max-w-3xl border-l-4 border-primary pl-5 text-lg text-muted-foreground">{page.example}</p>

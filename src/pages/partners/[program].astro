@@ -20,7 +20,7 @@ const others = partnerPrograms.filter((p) => p.slug !== program.slug);
 ---
 
 <PageShell title={program.name}>
-  <PageHero eyebrow="For ISOs" title={program.heading} cta={{ href: "/partner", label: "Onboard now" }} secondary={{ href: "/partner/login", label: "Partner login" }} image={program.image}>
+  <PageHero title={program.heading} cta={{ href: "/partner", label: "Onboard now" }} secondary={{ href: "/partner/login", label: "Partner login" }}>
     <p>{program.intro}</p>
   </PageHero>
 
