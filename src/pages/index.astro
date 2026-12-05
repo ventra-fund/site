@@ -39,7 +39,10 @@ const column = "mx-auto w-[calc(100%-2rem)] max-w-[1000px] md:w-[calc(100%-8rem)
        Its fog runs on past the bottom into the next section, so the hero clips only sideways. -->
   <section class="relative isolate flex min-h-svh flex-col overflow-x-clip text-[#000305]">
     <HeroScene />
-    <div class:list={[column, "my-auto py-16 [@media(max-aspect-ratio:9/10)]:mb-0 [@media(max-aspect-ratio:9/10)]:mt-auto [@media(max-aspect-ratio:9/10)]:pb-10"]}>
+    <!-- relative z-10: iOS Safari paints in-flow text under the scene's WebGL canvas once it fades in
+         (the copy vanished about a second after load), so the copy gets its own
+         layer above it from the first paint (transform-gpu), not after a late repaint (the flash on iPad). -->
+    <div class:list={[column, "relative z-10 transform-gpu my-auto py-16 [@media(max-aspect-ratio:9/10)]:mb-0 [@media(max-aspect-ratio:9/10)]:mt-auto [@media(max-aspect-ratio:9/10)]:pb-10"]}>
       <div class="w-fit max-w-2xl" data-hero-copy>
         <h1 class="text-4xl font-semibold leading-[0.98] tracking-[-0.03em] sm:text-5xl lg:text-6xl xl:text-7xl">ISO-only <br class="hidden md:inline" /><span class="text-[#0b7a9a]">funding</span></h1>
         <HeroPoints points={heroPoints} class="mt-6 max-w-md" />
