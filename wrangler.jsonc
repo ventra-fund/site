@@ -6,9 +6,20 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	// Production answers only on ventrafund.com. The workers.dev address (site.ventrafund.workers.dev) was a
+	// second, indexable copy of the whole site; it is off in the dashboard, and this keeps it off: with no
+	// `routes` here, Wrangler would turn it back on at the next deploy.
+	"workers_dev": false,
+	// Branch Previews (<branch>-site.ventrafund.workers.dev, see `previews` below) stay on. Set explicitly:
+	// left unset, the setting follows `workers_dev`. Cloudflare adds `X-Robots-Tag: noindex` to them.
+	"preview_urls": true,
 	"assets": {
 		"directory": "./dist",
-		"binding": "ASSETS"
+		"binding": "ASSETS",
+		// Pages are built as folders (guidelines/index.html) but every link is slash-less (/guidelines).
+		// The default, auto-trailing-slash, answered each of those links with a 307 to /guidelines/; this
+		// serves /guidelines directly and sends /guidelines/ to it instead.
+		"html_handling": "drop-trailing-slash"
 	},
 	// Per-IP cap on form submissions (/api/contact, /api/partner and its LinkedIn follow-up), read in
 	// src/lib/server/rate-limit.ts. Two per minute is enough for a visitor to send, say, a contact

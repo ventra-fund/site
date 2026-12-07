@@ -1,5 +1,7 @@
 # SEO and AI search (AEO) content plan
 
+> **Superseded for content (2026-12-07):** this plan targets merchants and predates the 2026-11-21 switch to an ISO-only site. Use [seo-plan-iso.md](seo-plan-iso.md) instead. Its section 5 explains what still applies from this one: the technical fixes, the brand disambiguation, the content standards and the measurement.
+
 Researched November 2026. This plan covers which pages and posts to build so ventrafund.com ranks in Google and gets named and cited by ChatGPT, Perplexity, Google AI Overviews / AI Mode, Gemini, Claude and Copilot.
 
 **Where the numbers come from**
