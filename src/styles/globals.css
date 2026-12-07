@@ -140,4 +140,47 @@
     mix-blend-mode: overlay;
     opacity: 0.6;
   }
+
+  /* A near-black pill with a faint rim and a shimmer lapping the rim: the header's Dashboard and
+     Syndicate's Sign in (Button variant="glow"). src/lib/glow-pill.ts paints the shimmer each frame
+     into --glow-pill-light, a conic gradient laid round the rim (it explains why); here ::after draws
+     it crisp in the rim, round the face, and ::before draws it again blurred behind, as the glow past
+     the edge, which brightens on hover. Before the script runs, the pill is just dark. */
+  .glow-pill {
+    --face: oklch(0.141 0.005 285.823);
+    --rim: 2px;
+    position: relative;
+    isolation: isolate;
+    color: oklch(0.985 0 0);
+    background: var(--face);
+  }
+  .glow-pill::before,
+  .glow-pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .glow-pill::before {
+    background: var(--glow-pill-light, none);
+    filter: blur(5px);
+    opacity: 0.7;
+    transition:
+      opacity 0.3s,
+      filter 0.3s;
+  }
+  .glow-pill::after {
+    border: var(--rim) solid transparent;
+    background:
+      linear-gradient(var(--face) 0 0) padding-box,
+      var(--glow-pill-light, linear-gradient(transparent 0 0)) border-box,
+      linear-gradient(oklch(1 0 0 / 0.1) 0 0) border-box;
+  }
+  .glow-pill:hover::before,
+  .glow-pill:focus-visible::before {
+    opacity: 1;
+    filter: blur(7px);
+  }
 }

@@ -1,0 +1,174 @@
+// The shimmer on every .glow-pill (the header's Dashboard, Syndicate's Sign in; styled in globals.css).
+//
+// A light laps the pill's rim, but not at an even pace: it idles near the top, gathers speed, surges
+// round the far side and slows back into the top, stretching out as it speeds up, with a teal light
+// pulling ahead of its white core and a faint teal trail behind.
+//
+// Each frame is painted into one custom property on the pill, --glow-pill-light, as a conic gradient.
+// The rim is sampled evenly by length and each sample's colour stop is placed at that point's angle from
+// the centre, so the light keeps its length and its smooth falloff round the rounded ends and along the
+// straight edges alike (a plain rotating conic gradient smears along the long edges of a wide pill and
+// races round its ends). The pill's pseudo-elements draw the property: crisp in the rim and blurred as
+// the glow. No child elements, because the sign-in script sets its button's textContent.
+//
+// Paused while off screen; with reduced motion, painted once, at rest.
+
+type RGB = [number, number, number];
+
+/** One lap of the rim. */
+const LAP_MS = 5600;
+
+// Pace through a lap, t in [0, 1): speed relative to the average, slowest (about 0.2) just after the
+// lap begins and fastest (about 1.8) round the far side. position(t) is its integral: the share of the
+// rim covered so far.
+const K = 0.72;
+const J = 0.22;
+const speed = (t: number) => 1 - K * Math.cos(2 * Math.PI * t) - J * Math.sin(4 * Math.PI * t);
+const position = (t: number) =>
+  t - (K / (2 * Math.PI)) * Math.sin(2 * Math.PI * t) + (J / (4 * Math.PI)) * (Math.cos(4 * Math.PI * t) - 1);
+
+/** Where the lap begins (and the light idles): a share of the rim, clockwise from top centre. */
+const START = 0.95;
+
+/** Rim samples per button height. */
+const DENSITY = 14;
+
+// The site's --chart-1…3 (and white) as sRGB, read through a canvas so the light follows the tokens.
+// The fallbacks are those tokens' current values.
+function readPalette() {
+  const style = getComputedStyle(document.documentElement);
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const read = (name: string, fallback: string): RGB => {
+    if (!ctx) return hexRGB(fallback);
+    ctx.fillStyle = fallback;
+    ctx.fillStyle = style.getPropertyValue(name).trim() || fallback; // an unparsable value keeps the fallback
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r, g, b];
+  };
+  return {
+    white: [255, 255, 255] as RGB,
+    c1: read("--chart-1", "#53eafd"),
+    c2: read("--chart-2", "#00b8db"),
+    c3: read("--chart-3", "#0092b8"),
+  };
+}
+type Palette = ReturnType<typeof readPalette>;
+
+function hexRGB(hex: string): RGB {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+const bell = (x: number) => Math.exp(-x * x);
+
+/**
+ * The light at `d` button heights from the white core (positive is ahead), added into `out`.
+ * `stretch` lengthens everything with speed; `lead` is how far ahead the teal light runs.
+ */
+function shade(d: number, stretch: number, lead: number, p: Palette, out: number[]) {
+  const add = (k: number, c: RGB) => {
+    out[0] += k * c[0];
+    out[1] += k * c[1];
+    out[2] += k * c[2];
+  };
+  add(bell(d / (0.22 * stretch)), p.white); // the hot core
+  add(0.75 * bell(d / (0.6 * stretch)), p.c1); // its cyan fringe
+  add(0.8 * bell((d - lead) / (0.75 * stretch)), p.c2); // the teal light ahead
+  add(0.3 * bell((d + 1.1 * stretch) / (1.3 * stretch)), p.c3); // the faint trail behind
+}
+
+/** One frame: the light as a conic gradient for a w × h pill, at time t in the lap. */
+function paint(w: number, h: number, t: number, p: Palette): string {
+  const r = h / 2;
+  const straight = Math.max(w - h, 0);
+  const rim = 2 * straight + 2 * Math.PI * r;
+  const v = speed(t);
+  const stretch = 0.65 + 0.35 * v;
+  const lead = 0.45 + 0.65 * v;
+  const at = ((((START + position(t)) % 1) + 1) % 1) * rim;
+
+  // A point on the rim, `s` along it clockwise from top centre, as an angle from the centre in degrees
+  // (0 at the top, clockwise), which is how conic-gradient places its stops.
+  const half = straight / 2;
+  const cap = Math.PI * r;
+  const angle = (s: number) => {
+    let x: number;
+    let y: number;
+    let u = s; // what's left after each section of the rim: top right, right end, bottom, left end, top left
+    if (u < half) [x, y] = [u, -r];
+    else if ((u -= half) < cap) [x, y] = [half + r * Math.sin(u / r), -r * Math.cos(u / r)];
+    else if ((u -= cap) < straight) [x, y] = [half - u, r];
+    else if ((u -= straight) < cap) [x, y] = [-half - r * Math.sin(u / r), r * Math.cos(u / r)];
+    else [x, y] = [-half + (u - cap), -r];
+    return ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
+  };
+
+  const n = Math.ceil((rim / h) * DENSITY);
+  const colours: string[] = [];
+  const lit: boolean[] = [];
+  const degs: number[] = [];
+  const c = [0, 0, 0];
+  for (let i = 0; i <= n; i++) {
+    const s = (i / n) * rim;
+    degs.push(i === n ? 360 : angle(s));
+    let d = (s - at) / h;
+    const lap = rim / h;
+    d -= Math.round(d / lap) * lap; // nearest way round
+    c[0] = c[1] = c[2] = 0;
+    shade(d, stretch, lead, p, c);
+    const a = Math.min(1, Math.max(c[0], c[1], c[2]) / 255);
+    lit.push(a > 0.004);
+    // Light as colour + alpha, so it stays transparent where dark and reads as light over the face.
+    colours.push(
+      a > 0.004 ? `rgb(${c.map((x) => Math.round(Math.min(255, x) / a)).join(" ")} / ${a.toFixed(3)})` : "transparent",
+    );
+  }
+  const stops: string[] = [];
+  for (let i = 0; i <= n; i++) {
+    if (i === 0 || i === n || lit[i] || lit[i - 1] || lit[i + 1]) stops.push(`${colours[i]} ${degs[i].toFixed(2)}deg`);
+  }
+  return `conic-gradient(${stops.join(",")})`;
+}
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let palette: Palette | undefined;
+
+function shimmer(el: HTMLElement) {
+  let w = 0;
+  let h = 0;
+  let visible = false;
+  let raf = 0;
+
+  const draw = (t: number) => {
+    palette ??= readPalette();
+    el.style.setProperty("--glow-pill-light", paint(w, h, t, palette));
+  };
+  const frame = (now: number) => {
+    draw((now % LAP_MS) / LAP_MS);
+    raf = requestAnimationFrame(frame);
+  };
+  const sync = () => {
+    const run = visible && w > 0 && h > 0 && !reduce.matches;
+    if (run && !raf) raf = requestAnimationFrame(frame);
+    if (!run && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    if (reduce.matches && w > 0 && h > 0) draw(0);
+  };
+
+  new ResizeObserver(() => {
+    w = el.offsetWidth;
+    h = el.offsetHeight;
+    sync();
+  }).observe(el);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(el);
+  reduce.addEventListener("change", sync);
+}
+
+document.querySelectorAll<HTMLElement>(".glow-pill").forEach(shimmer);

@@ -26,8 +26,15 @@ const noItemBg = "bg-transparent!";
 // The plain links next to the dropdown, as Main Capital styles them.
 const topLink = `cn-navigation-menu-trigger group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center outline-none disabled:pointer-events-none ${noItemBg}`;
 
+// The dropdown's own sliding pill, behind whichever of its links is hovered or keyboard-focused (the script
+// below moves it); the links draw no background of their own, as in the menu above. Same look and motion as
+// the menu's indicator (NavigationMenuIndicator), and the same data-instant for its first appearance.
+const isoPill =
+  "pointer-events-none absolute top-0 left-0 -z-1 h-(--pill-h,0) w-(--pill-w,0) translate-x-(--pill-x,0px) translate-y-(--pill-y,0px) rounded-2xl bg-muted opacity-0 transition-[translate,width,height,opacity] duration-150 data-instant:transition-[opacity] data-[state=visible]:opacity-100";
+
+// Size and placement only; its look is .glow-pill (globals.css).
 const dashboard =
-  "inline-flex h-9 items-center justify-center rounded-3xl bg-primary px-4.5 text-sm font-medium text-primary-foreground transition-all outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/30";
+  "glow-pill inline-flex h-9 items-center justify-center rounded-full px-4.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/30";
 
 // A row of the mobile panel: 44px tall, for touch.
 const panelRow =
@@ -60,22 +67,26 @@ const isoLinks = [
     <img src="/ventrafund-wordmark.svg" alt="" width="4060" height="522" class="h-5 w-auto sm:h-6 dark:invert" />
   </a>
   <NavigationMenu class="hidden lg:flex">
-    <NavigationMenuList>
+    <!-- -my-4 py-4: the list reaches the header's top and bottom edges (its p-4) without moving anything. The
+         indicator hides when the pointer leaves the menu, and the menu was only the links' 36px strip: drifting
+         a few pixels off it on the way from one link to the next faded the pill out and back in. -->
+    <NavigationMenuList class="-my-4 py-4">
       <NavigationMenuItem value="iso-information">
         <NavigationMenuTrigger class={noItemBg}>ISO Information</NavigationMenuTrigger>
         <NavigationMenuContent>
-          <div class="grid w-[480px] grid-cols-[1fr_200px] gap-2 p-2">
+          <div data-iso-panel class="relative isolate grid w-[480px] grid-cols-[1fr_200px] gap-2 p-2">
+            <div data-iso-pill aria-hidden="true" class={isoPill}></div>
             <div class="row-span-3">
               <NavigationMenuLink
                 href={onboard.href}
-                class="flex h-full flex-col items-start rounded-md bg-gradient-to-b from-muted/50 to-muted p-4 no-underline"
+                class={cn("flex h-full flex-col items-start rounded-md bg-gradient-to-b from-muted/50 to-muted p-4 no-underline", noItemBg)}
               >
                 <div class="mb-2 text-lg font-medium">{onboard.title}</div>
                 <p class="text-sm text-muted-foreground">{onboard.text}</p>
               </NavigationMenuLink>
             </div>
             {isoLinks.map(({ href, title, text }) => (
-              <NavigationMenuLink href={href}>
+              <NavigationMenuLink href={href} class={noItemBg}>
                 <div class="flex flex-col gap-1">
                   <div class="leading-none font-medium">{title}</div>
                   <div class="line-clamp-2 text-muted-foreground">{text}</div>
@@ -153,5 +164,56 @@ const isoLinks = [
     document
       .querySelectorAll("[data-site-menu]")
       .forEach((menu) => menu.dispatchEvent(new CustomEvent("popover:set", { detail: { open: false } })));
+  });
+
+  // The dropdown's pill (isoPill). It moves to the link under the pointer, or under keyboard focus, and stays on
+  // the last one until the pointer leaves the panel: the links' own hover backgrounds went out in the gaps
+  // between links and came back on the next one, a blink at every move. Listened for on document, as the menu
+  // takes its content out of the page while it's closed.
+  const panelOf = (node: EventTarget | null) =>
+    node instanceof Element ? node.closest<HTMLElement>("[data-iso-panel]") : null;
+  const linkOf = (node: EventTarget | null) =>
+    node instanceof Element ? node.closest<HTMLElement>("[data-iso-panel] [data-slot='navigation-menu-link']") : null;
+
+  function showPill(link: HTMLElement) {
+    const pill = panelOf(link)?.querySelector<HTMLElement>("[data-iso-pill]");
+    if (!pill) return;
+    // Appearing: in place, fading in; the slide comes back two frames on, as the menu's indicator does.
+    if (pill.dataset.state !== "visible") {
+      pill.setAttribute("data-instant", "");
+      requestAnimationFrame(() => requestAnimationFrame(() => pill.removeAttribute("data-instant")));
+    }
+    // offset*, not getBoundingClientRect(): layout sizes, which the panel's opening zoom doesn't scale.
+    pill.style.setProperty("--pill-x", `${link.offsetLeft}px`);
+    pill.style.setProperty("--pill-y", `${link.offsetTop}px`);
+    pill.style.setProperty("--pill-w", `${link.offsetWidth}px`);
+    pill.style.setProperty("--pill-h", `${link.offsetHeight}px`);
+    pill.dataset.state = "visible";
+  }
+
+  // Back to the keyboard's link if it has one (the panel's links show focus only by the pill), else away.
+  function settlePill(panel: HTMLElement) {
+    const focused = linkOf(document.activeElement);
+    if (focused && panel.contains(focused) && focused.matches(":focus-visible")) return showPill(focused);
+    const pill = panel.querySelector<HTMLElement>("[data-iso-pill]");
+    if (pill) pill.dataset.state = "hidden";
+  }
+
+  document.addEventListener("pointerover", (event) => {
+    const link = event.pointerType === "touch" ? null : linkOf(event.target);
+    if (link) showPill(link);
+  });
+  document.addEventListener("pointerout", (event) => {
+    const panel = panelOf(event.target);
+    if (panel && !panel.contains(event.relatedTarget as Node | null)) settlePill(panel);
+  });
+  document.addEventListener("focusin", (event) => {
+    const link = linkOf(event.target);
+    if (link?.matches(":focus-visible")) showPill(link);
+  });
+  // Closed (Escape, say, with the pointer still on a link): no pill left behind for the next opening.
+  document.addEventListener("navigation-menu:change", (event) => {
+    if ((event as CustomEvent<{ value: string | null }>).detail?.value !== null) return;
+    document.querySelectorAll<HTMLElement>("[data-iso-panel]").forEach(settlePill);
   });
 </script>

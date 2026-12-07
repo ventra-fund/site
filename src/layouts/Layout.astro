@@ -46,5 +46,9 @@ const showNav = !/^\/(admin|sign)(\/|$)/.test(currentPath);
   <body>
     {showNav && <SiteHeader />}
     <slot />
+    <script>
+      // The shimmer on .glow-pill buttons (globals.css); does nothing on a page without one.
+      import "@/lib/glow-pill";
+    </script>
   </body>
 </html>

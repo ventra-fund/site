@@ -22,15 +22,15 @@ const everyTier = (value: string) => tiers.map(() => value);
  * verifies its firm by email. */
 export const sheet: { term: string; gated?: true; values?: string[] }[] = [
   { term: "Max advance", gated: true },
-  { term: "Factor rate", gated: true },
+  { term: "Buy rate", gated: true },
   // The points cap isn't published either (Nick, 2026-12-04).
   { term: "Max points", gated: true },
   // Not "Term": an advance has no fixed term, only an estimate of how long remittances run.
   { term: "Estimated length", gated: true },
-  // Minimums, per Nick (2026-12-03).
+  // Minimums, per Nick (2026-12-03; monthly revenue raised 2026-12-07).
   { term: "Credit", values: ["620+", "550+", "500+"] },
   { term: "Time in business", values: ["1+ year", "6+ months", "6+ months"] },
-  { term: "Monthly revenue", values: ["$35k+", "$20k+", "$10k+"] },
+  { term: "Monthly revenue", values: ["$50k+", "$25k+", "$15k+"] },
   { term: "Statements", values: everyTier(`Last ${statementMonths} months + MTD`) },
   { term: "Renewals", values: everyTier(`From ${isoProgram.renewAtPercent}% paid in`) },
   { term: "States", values: ["Nationwide, including TX, NY, CA and PR"] },

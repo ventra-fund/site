@@ -1,4 +1,4 @@
-// No max advance or estimated length here: like the factor rates on /guidelines, they aren't
+// No max advance or estimated length here: like the buy rates on /guidelines, they aren't
 // published, and the pages show VerifyFirmLink in their place.
 export interface FundingProduct {
   title: string;
@@ -25,7 +25,7 @@ export const fundingProducts: FundingProduct[] = [
     requirements: {
       // The C paper minimums on /guidelines (guidelines.ts).
       creditScore: "500",
-      monthlyRevenue: "$10k+",
+      monthlyRevenue: "$15k+",
       timeInBusiness: "6+ months",
     },
   },
@@ -38,7 +38,7 @@ export const fundingProducts: FundingProduct[] = [
     repayment: "Single remittance",
     requirements: {
       creditScore: "500",
-      monthlyRevenue: "$10k+",
+      monthlyRevenue: "$15k+",
       timeInBusiness: "1+ year",
     },
   },

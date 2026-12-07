@@ -36,7 +36,7 @@ const entries: Entry[] = [
     href: "/guidelines",
     section: "Pages",
     text: [
-      "Minimums, max advance, factor rates, preferred and restricted industries, and stips.",
+      "Minimums, max advance, buy rates, preferred and restricted industries, and stips.",
       ...tiers.map((t) => t.name),
       ...sheet.map((row) => [row.term, ...new Set((row.values ?? []).filter((v) => v !== TBD))].join(": ")),
       ...industries.map((i) => i.name), ...morePreferred, ...restricted, ...underwritingRequirements, ...isoProgram.stips,

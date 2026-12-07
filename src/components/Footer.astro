@@ -4,6 +4,16 @@ import Instagram from "@/components/Instagram.astro";
 import Facebook from "@/components/Facebook.astro";
 import LinkedIn from "@/components/LinkedIn.astro";
 import { isoProgram, shortDays } from "@/data/iso-program";
+
+// The mark's center line, as stacked strokes (an SVG gradient can't run across a polyline's stroke).
+// Ring k of n is k/n of the full width at 1/k opacity; drawn widest first, they composite to an even ramp
+// from full white on the centerline (ring 1 is opaque) down to 1/n at the edge. Width in viewBox units; strokes are 61–69.
+const glowWidth = 44;
+const glowSteps = 16;
+const glowRings = Array.from({ length: glowSteps }, (_, i) => glowSteps - i).map((k) => ({
+  width: (glowWidth * k) / glowSteps,
+  opacity: 1 / k,
+}));
 ---
 
 <footer class="pb-15">
@@ -11,13 +21,15 @@ import { isoProgram, shortDays } from "@/data/iso-program";
     <!-- The V's top bar spans the full width; at lg the links sit under it, right of the mark. Everything is sized from the mark's height (--mark-h) in viewBox units (1192 × 713, bar 61 tall) -->
     <div class="relative flex flex-col gap-16 [--mark-h:5rem] lg:block lg:min-h-(--mark-h) lg:[--mark-h:15rem]">
       <div class="relative h-(--mark-h) w-full lg:absolute lg:inset-x-0 lg:top-0">
-        <!-- VF mark in plain black.
+        <!-- VF mark in black, with a white gradient down the middle of every stroke: full white on the centerline, fading evenly to the black.
              The mark sits at the box's left; the V's top bar runs on to the box's right edge, where a right-aligned mask cuts its slanted end back in. -->
         <svg class="absolute inset-0 size-full" role="img" aria-label="Ventra Fund" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <g id="wordmark">
-            <path d="M0 0 L233 0 L381.68 362.64 L563 0 L100000 0 L100000 61 L599.5 61 L370.66 518.68 L183.01 61 L100.01 61 L342.32 652 L388 652 L646.5 135 L1144.5 135 L1046 332 L771 332 L734.5 405 L1009.5 405 L918.5 587 L643.5 587 L580.5 713 L509.5 713 L603 526 L879 526 L909 466 L633 466 L730.5 271 L1006.5 271 L1044 196 L693 196 L434.5 713 L292.33 713 Z" />
-            </g>
+            <path id="wordmark" d="M0 0 L233 0 L381.68 362.64 L563 0 L100000 0 L100000 61 L599.5 61 L370.66 518.68 L183.01 61 L100.01 61 L342.32 652 L388 652 L646.5 135 L1144.5 135 L1046 332 L771 332 L734.5 405 L1009.5 405 L918.5 587 L643.5 587 L580.5 713 L509.5 713 L603 526 L879 526 L909 466 L633 466 L730.5 271 L1006.5 271 L1044 196 L693 196 L434.5 713 L292.33 713 Z" />
+            <!-- The strokes' centerline, one run from the bar's end to the F's stem foot: each corner is the midpoint of the mark's outer and inner corners there.
+                 It ends past the stem's foot so the clip, not the line's cap, squares it off. -->
+            <path id="wordmark-spine" d="M100000 30.5 L581.25 30.5 L376.17 440.66 L208.005 30.5 L50.005 30.5 L317.325 682.5 L411.25 682.5 L669.75 165.5 L1094.25 165.5 L1026.25 301.5 L750.75 301.5 L683.75 435.5 L959.25 435.5 L898.75 556.5 L623.25 556.5 L531.5 740" />
+            <clipPath id="wordmark-clip"><use href="#wordmark" /></clipPath>
             <mask id="wordmark-bar-end" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
               <rect width="100%" height="100%" fill="white" />
               <svg width="100%" height="100%" viewBox="0 0 1192 713" preserveAspectRatio="xMaxYMid meet" overflow="visible">
@@ -28,6 +40,9 @@ import { isoProgram, shortDays } from "@/data/iso-program";
           <g mask="url(#wordmark-bar-end)">
             <svg width="100%" height="100%" viewBox="0 0 1192 713" preserveAspectRatio="xMinYMid meet" overflow="visible">
               <use href="#wordmark" fill="black" />
+              <g clip-path="url(#wordmark-clip)" fill="none" stroke="white">
+                {glowRings.map((ring) => <use href="#wordmark-spine" stroke-width={ring.width} stroke-opacity={ring.opacity} />)}
+              </g>
             </svg>
           </g>
         </svg>
