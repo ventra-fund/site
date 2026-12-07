@@ -1,9 +1,9 @@
 // The ISO program's terms, in one place: the home page, the Why us pages, the FAQ and the footer all
 // read them from here, so a change shows up everywhere at once.
 //
-// Not published (Nick, 2026-12-04): the points cap, the volume bonus (threshold and points) and the
-// unsigned-submission protection period. They're kept here for when verified firms can see them; no
-// public page renders them, and VerifyFirmLink / GATED (src/lib/gated.ts) stand in.
+// Not published (Nick, 2026-12-04): the points cap. It's kept here for when verified firms can see it;
+// no public page renders it, and VerifyFirmLink / GATED (src/lib/gated.ts) stand in. The volume bonus
+// and the unsigned-submission protection period were gated too, then published again on 2026-12-07.
 
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 export type Day = (typeof DAYS)[number];

@@ -1,7 +1,7 @@
 // FAQ content, grouped by topic, written for ISOs ("your merchant", never the merchant as "you").
 // The FAQ page shows every group; each product page shows its own group (keyed by the product's slug
 // in product-pages.ts). Program terms come from iso-program.ts.
-import { dayList, isoProgram } from "@/data/iso-program";
+import { dayList, isoProgram, volumeBonus } from "@/data/iso-program";
 import { GATED } from "@/lib/gated";
 import { minimumRequirements } from "@/data/funding-products";
 
@@ -44,11 +44,11 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "Is there a volume minimum?",
-        a: [`No. Send one deal a month or fifty, and earn a volume bonus as you grow: ${GATED}`],
+        a: [`No. Send one deal a month or fifty. You earn ${volumeBonus}.`],
       },
       {
         q: "How do I submit deals?",
-        a: [`Send files to your relationship manager or to our submissions inbox, which is on our ISO Contractual Obligations page. You don't have to finish onboarding first, but until you sign our ISO agreement, a merchant you send is yours for a limited time (${GATED}), or until another broker submits it. Submitting in our partner portal is in progress; until then, your relationship manager handles submissions, status updates and commission questions.`],
+        a: [`Send files to your relationship manager or to our submissions inbox, which is on our ISO Contractual Obligations page. You don't have to finish onboarding first, but until you sign our ISO agreement, a merchant you send is yours for ${isoProgram.unsignedProtectionDays} days, or until another broker submits it. Submitting in our partner portal is in progress; until then, your relationship manager handles submissions, status updates and commission questions.`],
       },
     ],
   },
