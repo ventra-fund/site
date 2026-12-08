@@ -8,8 +8,9 @@
 // The rim is sampled evenly by length and each sample's colour stop is placed at that point's angle from
 // the centre, so the light keeps its length and its smooth falloff round the rounded ends and along the
 // straight edges alike (a plain rotating conic gradient smears along the long edges of a wide pill and
-// races round its ends). The pill's pseudo-elements draw the property: crisp in the rim and blurred as
-// the glow. No child elements, because the sign-in script sets its button's textContent.
+// races round its ends). The pill's pseudo-elements draw the property: crisp in the rim and, as the glow,
+// blurred behind the black face or, on the see-through glass one (.glow-pill-glass), through a soft band
+// along the rim (glowMask). No child elements, because the sign-in script sets its button's textContent.
 //
 // Paused while off screen; with reduced motion, painted once, at rest.
 
@@ -32,6 +33,27 @@ const START = 0.95;
 
 /** Rim samples per button height. */
 const DENSITY = 14;
+
+/** How far the glass pill's glow reaches past the rim, in px: .glow-pill-glass::before's inset in globals.css. */
+const REACH = 8;
+
+/**
+ * The glass pill's glow mask for a w × h pill, as --glow-pill-glow (the black pill ignores it): a soft
+ * band along the rim, mostly outside it. The light is a conic gradient, lit from the centre out, so
+ * through this it lights the edge where the light is rather than a wedge of the see-through face. An
+ * SVG, as a blurred stroke is a soft pill outline at any size.
+ */
+function glowMask(w: number, h: number): string {
+  const W = w + 2 * REACH;
+  const H = h + 2 * REACH;
+  const out = 1.5; // the band's middle, this far outside the rim
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">` +
+    `<filter id="b" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="2.5"/></filter>` +
+    `<rect x="${REACH - out}" y="${REACH - out}" width="${w + 2 * out}" height="${h + 2 * out}" rx="${h / 2 + out}"` +
+    ` fill="none" stroke="#000" stroke-width="5" filter="url(#b)"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 
 // The site's --chart-1…3 (and white) as sRGB, read through a canvas so the light follows the tokens.
 // The fallbacks are those tokens' current values.
@@ -162,6 +184,7 @@ function shimmer(el: HTMLElement) {
   new ResizeObserver(() => {
     w = el.offsetWidth;
     h = el.offsetHeight;
+    if (w > 0 && h > 0) el.style.setProperty("--glow-pill-glow", glowMask(w, h));
     sync();
   }).observe(el);
   new IntersectionObserver(([entry]) => {

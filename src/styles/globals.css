@@ -183,4 +183,35 @@
     opacity: 1;
     filter: blur(7px);
   }
+
+  /* The home page's Dashboard, over the hero's sky (SiteHeader), in the hero's Onboard now glass
+     instead: GlassButton's face and the shade it casts. The face shows through, so the light is cut to
+     the rim rather than covered: ::after is masked to the rim, over a brighter glass edge, and the glow
+     is ::before through --glow-pill-glow, a soft band along the rim that the script draws to the pill's
+     size, rather than blurred. */
+  .glow-pill-glass {
+    color: #000305;
+    background: linear-gradient(rgb(255 255 255 / 0.32), rgb(235 250 255 / 0.2));
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
+    backdrop-filter: blur(12px) saturate(1.15);
+    box-shadow:
+      2px 2px 5px rgb(0 80 110 / 0.1),
+      0 12px 24px -12px rgb(0 70 100 / 0.22);
+  }
+  /* 8px past the pill all round: REACH in glow-pill.ts. No mask yet, no glow. */
+  .glow-pill-glass::before,
+  .glow-pill-glass:hover::before,
+  .glow-pill-glass:focus-visible::before {
+    inset: -8px;
+    filter: none;
+    mask: var(--glow-pill-glow, linear-gradient(transparent 0 0)) 0 0 / 100% 100% no-repeat;
+  }
+  .glow-pill-glass::after {
+    background:
+      var(--glow-pill-light, linear-gradient(transparent 0 0)) border-box,
+      linear-gradient(rgb(255 255 255 / 0.45) 0 0) border-box;
+    mask:
+      linear-gradient(#000 0 0) padding-box exclude,
+      linear-gradient(#000 0 0);
+  }
 }

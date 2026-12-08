@@ -35,6 +35,9 @@ const isoPill =
 // Size and placement only; its look is .glow-pill (globals.css).
 const dashboard =
   "glow-pill inline-flex h-9 items-center justify-center rounded-full px-4.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/30";
+// On the home page the header's one is glass, like the hero's Onboard now below it on the sky. The menu
+// panel's stays black: the panel is white.
+const onHome = Astro.url.pathname === "/";
 
 // A row of the mobile panel: 44px tall, for touch.
 const panelRow =
@@ -105,7 +108,7 @@ const isoLinks = [
     </NavigationMenuList>
   </NavigationMenu>
   <div class="flex items-center gap-2 justify-self-end">
-    <a href="/partner/login" class={cn(dashboard, "max-[22.5rem]:hidden")}>Dashboard</a>
+    <a href="/partner/login" class={cn(dashboard, onHome && "glow-pill-glass", "max-[22.5rem]:hidden")}>Dashboard</a>
     <Popover class="flex lg:hidden" data-site-menu>
       <PopoverTrigger variant="ghost" size="icon" aria-label="Menu" class="group flex-col gap-1.5 rounded-full hover:bg-muted">
         <!-- Two bars that cross into an X while the panel is open. -->
