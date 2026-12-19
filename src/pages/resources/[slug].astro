@@ -16,6 +16,7 @@ interface Props {
 }
 
 const { article } = Astro.props;
+// article.date is a typed calendar date ("YYYY-MM-DD", read as UTC midnight), so format it in UTC to show it as typed.
 const date = new Date(article.date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 const related = articles.filter((a) => a.slug !== article.slug && a.category === article.category).slice(0, 3);
 ---

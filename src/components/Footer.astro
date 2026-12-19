@@ -5,6 +5,9 @@ import Facebook from "@/components/Facebook.astro";
 import LinkedIn from "@/components/LinkedIn.astro";
 import { isoProgram, shortDays } from "@/data/iso-program";
 
+// Pages are prerendered, so this is the build's year, taken in New York time, not UTC (see CLAUDE.md).
+const year = new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "America/New_York" }).format(new Date());
+
 // The mark's center line, as stacked strokes (an SVG gradient can't run across a polyline's stroke).
 // Ring k of n is k/n of the full width at 1/k opacity; drawn widest first, they composite to an even ramp
 // from full white on the centerline (ring 1 is opaque) down to 1/n at the edge. Width in viewBox units; strokes are 61–69.
@@ -86,7 +89,7 @@ const glowRings = Array.from({ length: glowSteps }, (_, i) => glowSteps - i).map
         </LinkGroup>
       </div>
     </div>
-    <p class="w-full text-sm text-muted-foreground">© {new Date().getFullYear()} Ventra Fund</p>
+    <p class="w-full text-sm text-muted-foreground">© {year} Ventra Fund</p>
   </div>
 </footer>
 
