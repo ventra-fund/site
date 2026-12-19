@@ -197,7 +197,7 @@ export const articles: Article[] = [
       { type: "p", text: `Commission runs every ${dayList(commissionDays)} on funded deals. There's no volume minimum to work with us, and you earn ${volumeBonus}.` },
       { type: "p", text: "Renewals pay too: every renewal on your merchant is credited to you at the same commission. See <a href=\"/resources/renewals\">how renewals work</a>." },
       { type: "h2", text: "Explaining the cost to your merchant" },
-      { type: "p", text: "Merchants who understand what they're paying come back for a renewal; merchants who feel surprised don't. Walk your merchant through three numbers before they sign:" },
+      { type: "p", text: "Merchants who understand what they're paying come back for a renewal; merchants who feel surprised don't. Walk your merchant through three things before they sign:" },
       { type: "list", items: [
         "<strong>The Purchase Price</strong>, what comes out of it at funding (fees and any existing balance), and the net amount deposited.",
         "<strong>The purchased amount</strong> in dollars.",
