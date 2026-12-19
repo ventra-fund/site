@@ -45,6 +45,8 @@ const versions = [
   { version: "1.0", date: "November 27, 2026", change: "First published" },
 ];
 
+// "Who we are" below says Ventra funds "from its own capital". Once syndication starts, make it
+// "from its own capital and its participants' capital" (legal review, 2026-12-19).
 // From the NY Department of State entity record (domestic LLC, filed 2026-07-27). No address on purpose:
 // the only one on record is the member's home, kept off the site (Nick, 2026-12-04).
 const entity = { state: "New York", registration: "NY DOS ID 7976030" };
@@ -138,7 +140,7 @@ const parts: Part[] = [
         n: "3.4",
         title: "When commission is paid",
         body: [
-          `Commission is payable once the merchant makes 3 Clear Payments (daily remittance) or 1 Clear Payment (weekly remittance). A Clear Payment is a scheduled payment collected in full and not returned, reversed, stopped or rejected. We pay by ACH every ${dayList(commissionDays)}:`,
+          `Commission is payable once the merchant makes 3 Clear Remittances (daily remittance) or 1 Clear Remittance (weekly remittance). A Clear Remittance is a scheduled remittance collected in full and not returned, reversed, stopped or rejected. We pay by ACH every ${dayList(commissionDays)}:`,
           {
             table: {
               head: ["Payout threshold reached by", "Paid on"],
@@ -190,7 +192,7 @@ const parts: Part[] = [
           },
         ],
       },
-      { n: "4.2", title: "What counts as a default", body: ["A default means an Event of Default under the merchant's Ventra agreement. A payment adjustment, restructuring, or reconciliation we agree to with the merchant is not a default and does not trigger a clawback."] },
+      { n: "4.2", title: "What counts as a default", body: ["A default means an Event of Default under the merchant's Ventra agreement. A remittance adjustment, restructuring, or reconciliation we agree to with the merchant is not a default and does not trigger a clawback."] },
       { n: "4.3", title: "Written notice", body: ["Before recovering anything, we send you written notice that names the deal, the event, the provision relied on, the amount, and the supporting records."] },
       { n: "4.4", title: "10 business days to dispute", body: [`You may dispute the notice within 10 business days. We recover nothing while a timely dispute is open, and we answer it in writing.`] },
       { n: "4.5", title: "How we recover", body: ["We recover only by offset against your future commissions or by a repayment plan you agree to. We never ACH-debit your account, and our ISO agreement contains no debit authorization."] },

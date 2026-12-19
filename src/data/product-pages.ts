@@ -35,7 +35,7 @@ const content: Record<string, Content> = {
       { title: "Revenue first", text: "Steady deposits can carry a file with a lower credit score." },
       { title: "Fast decisions", text: "Most files get a decision within a day." },
       { title: "Reconciliation on request", text: "If sales drop, your merchant can ask for a reconciliation at any time to lower the daily or weekly amount." },
-      { title: "No collateral", text: "Your merchant keeps full ownership and pledges no property." },
+      { title: "Only future receipts", text: "Your merchant sells a share of its future receipts. No equipment or real estate is pledged, owners guarantee performance only, not payment, and our UCC filing on the purchased receipts is terminated within 10 banking days of the final remittance." },
     ],
     uses: ["Seasonal slowdowns", "Stocking up before a busy season", "Payroll in a slow month", "Emergency repairs", "Marketing pushes"],
     goodFitIf: ["Your merchant's revenue swings month to month", "They run high card or deposit volume", "They need capital within days", "Their revenue is stronger than their credit"],
@@ -44,9 +44,9 @@ const content: Record<string, Content> = {
   consolidations: {
     heading: "Consolidations for stacked merchants",
     noun: "a consolidation",
-    howItWorks: "Send the merchant's open positions: who they owe, the balances and the payment schedules. We structure one advance that pays them off, with one remittance on a schedule that fits their revenue.",
+    howItWorks: "Send the merchant's open positions: who they owe, the balances and the remittance schedules. We structure one advance that pays them off, with one remittance on a schedule that fits their revenue.",
     advantages: [
-      { title: "One payment", text: "A single withdrawal instead of several." },
+      { title: "One remittance", text: "A single withdrawal instead of several." },
       { title: "Lower blended cost", text: "Often cheaper than the positions it replaces." },
       { title: "Stack checked up front", text: "Pre-approval reads the position stack automatically, before an underwriter picks up the file." },
       { title: "Clear numbers", text: "Your merchant sees the total cost next to what they pay today before committing." },
@@ -55,14 +55,14 @@ const content: Record<string, Content> = {
       title: "Consolidating vs. multiple positions",
       them: "Multiple positions",
       rows: [
-        { label: "Payments", them: "Several withdrawals, often daily.", us: "One payment on one schedule." },
+        { label: "Remittances", them: "Several withdrawals, often daily.", us: "One remittance on one schedule." },
         { label: "Cost", them: "Each priced separately, often high.", us: "One blended cost, usually lower." },
-        { label: "Tracking", them: "Different terms and payoff dates.", us: "One balance, one payoff date." },
+        { label: "Tracking", them: "Different terms and payoff dates.", us: "One balance, one remittance schedule." },
       ],
     },
     uses: ["Paying off stacked advances", "Combining positions from several funders", "Reducing daily withdrawals"],
     goodFitIf: ["Your merchant has two or more open advances", "Daily withdrawals are squeezing their cash flow", "They've been in business a year or more"],
-    example: "An HVAC company you work with carries three advances with daily withdrawals. A consolidation turns them into one weekly payment, and the difference goes toward parts and payroll.",
+    example: "An HVAC company you work with carries three advances with daily withdrawals. A consolidation turns them into one weekly remittance, and the difference goes toward parts and payroll.",
   },
 };
 

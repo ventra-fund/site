@@ -146,13 +146,13 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "What does a consolidation do?",
-        a: ["It replaces several open advances with one new advance. We pay off the balances and the merchant makes a single payment, often at a lower combined cost."],
+        a: ["It replaces several open advances with one new advance. We pay off the balances and the merchant makes one remittance, often at a lower combined cost."],
       },
       {
         q: "What are the pros and cons for the merchant?",
         a: ["Consolidation simplifies, but compare the totals carefully."],
-        pros: ["One payment instead of several", "Often a lower blended cost", "Can free up daily cash flow"],
-        cons: ["A longer payback can raise total cost", "Requires at least a year in business", "Not every existing position can be paid off"],
+        pros: ["One remittance instead of several","Often a lower blended cost", "Can free up daily cash flow"],
+        cons: ["Can cost more in total than the positions it replaces","Requires at least a year in business", "Not every existing position can be paid off"],
       },
     ],
   },
