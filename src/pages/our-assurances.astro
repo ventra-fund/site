@@ -43,11 +43,13 @@ const versions = [
   {
     version,
     date: effective.label,
-    change: "Clawback window for early defaults changed to 30 business days, and business day defined; default now refers to an Event of Default under the merchant agreement; point defined as 1% of the Purchase Price. Wording only, no change in meaning: “future receivables” is now “future receipts” (Definitions), “Clear Payment” is now “Clear Remittance” (3.4), “payment adjustment” is now “remittance adjustment” (4.2) and “repayment plan” is now “payment plan” (4.5). Applies to ISOs who sign on or after this date.",
+    change: "Clawback window for early defaults changed to 30 business days, and business day defined; default now refers to an Event of Default under the merchant agreement; point defined as 1% of the Purchase Price; renewal commission now calculated on the renewal's Purchase Price minus any Ventra balance it pays off (2.2). Wording only, no change in meaning: “future receivables” is now “future receipts” (Definitions), “Clear Payment” is now “Clear Remittance” (3.4), “payment adjustment” is now “remittance adjustment” (4.2) and “repayment plan” is now “payment plan” (4.5). Applies to ISOs who sign on or after this date.",
   },
   { version: "1.0", date: "November 27, 2026", change: "First published" },
 ];
 
+// 2.2 (renewal commission base) is a business decision pending Nick and Marko's confirmation
+// (legal review, 2026-12-19). If it isn't confirmed, revert 2.2 and its words in the 1.1 history row.
 // "Who we are" below says Ventra funds "from its own capital". Once syndication starts, make it
 // "from its own capital and its participants' capital" (legal review, 2026-12-19).
 // From the NY Department of State entity record (domestic LLC, filed 2026-07-27). No address on purpose:
@@ -127,7 +129,7 @@ const parts: Part[] = [
     title: "Renewals and repeat funding",
     clauses: [
       { n: "2.1", title: "Same commission, no time limit", body: ["Every later funding of a merchant protected to you under 1.1 is credited to you, at the same commission as the first funding. This includes renewals, repeat fundings, refinances and consolidations. Your renewal rights never expire."] },
-      { n: "2.2", title: "Calculated on net new funds", body: ["Renewal commission is calculated on the cash paid to the merchant after any Ventra balance is paid off. Example: a $100,000 renewal that pays off a $40,000 Ventra balance pays commission on $60,000."] },
+      { n: "2.2", title: "Calculated on net new funds", body: ["Renewal commission is calculated on the renewal's Purchase Price minus any prior balance owed to Ventra that the renewal pays off. Fees deducted at funding and balances paid off to other funders don't reduce it. Example: a renewal with a $100,000 Purchase Price that pays off a $40,000 Ventra balance pays commission on $60,000."] },
       { n: "2.3", title: "Eligibility", body: [`A merchant can renew once it has paid in ${renewAtPercent}% of its current Purchased Amount, subject to our underwriting.`] },
       { n: "2.4", title: "Renewals are not stacking", body: ["Offering your merchant a Ventra renewal never breaches your agreement's stacking or competing-product restrictions. You may offer renewals at any time."] },
     ],
