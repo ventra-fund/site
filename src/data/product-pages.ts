@@ -30,21 +30,21 @@ const content: Record<string, Content> = {
   "merchant-cash-advances": {
     heading: "Merchant cash advances for B and C paper",
     noun: "a merchant cash advance",
-    howItWorks: "We size the advance from the merchant's recent deposits, not their credit score alone. Once they accept, the funds land in their account and a set share of each day's or week's deposits goes toward the total. There's no fixed term and no monthly payment.",
+    howItWorks: "We size the advance from the merchant's recent deposits, not their credit score alone. Once they accept, the funds land in their account and we debit a set daily or weekly amount until the purchased amount is delivered. There's no fixed term and no monthly payment.",
     advantages: [
       { title: "Revenue first", text: "Steady deposits can carry a file with a lower credit score." },
       { title: "Fast decisions", text: "Most files get a decision within a day." },
-      { title: "Remittances follow revenue", text: "A slow week means a smaller remittance, not a missed payment." },
+      { title: "Reconciliation on request", text: "If sales drop, your merchant can ask for a reconciliation at any time to lower the daily or weekly amount." },
       { title: "No collateral", text: "Your merchant keeps full ownership and pledges no property." },
     ],
     uses: ["Seasonal slowdowns", "Stocking up before a busy season", "Payroll in a slow month", "Emergency repairs", "Marketing pushes"],
     goodFitIf: ["Your merchant's revenue swings month to month", "They run high card or deposit volume", "They need capital within days", "Their revenue is stronger than their credit"],
-    example: "A landscaping company you work with needs crew and materials in early spring. An advance funds it within days, and remittances rise as the busy season pays out.",
+    example: "A landscaping company you work with needs crew and materials in early spring. An advance funds it within days, ahead of the busy season.",
   },
   consolidations: {
     heading: "Consolidations for stacked merchants",
     noun: "a consolidation",
-    howItWorks: "Send the merchant's open positions: who they owe, the balances and the payment schedules. We structure one advance that pays them off, with a single remittance on a schedule that fits their revenue.",
+    howItWorks: "Send the merchant's open positions: who they owe, the balances and the payment schedules. We structure one advance that pays them off, with one remittance on a schedule that fits their revenue.",
     advantages: [
       { title: "One payment", text: "A single withdrawal instead of several." },
       { title: "Lower blended cost", text: "Often cheaper than the positions it replaces." },

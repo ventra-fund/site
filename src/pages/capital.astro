@@ -18,7 +18,7 @@ const tableRows: { label: string; value?: (p: FundingProduct) => string }[] = [
   { label: "Max Advance" },
   { label: "Time to Fund", value: (p: FundingProduct) => p.timeToFund },
   { label: "Estimated Length" },
-  { label: "Repayment", value: (p: FundingProduct) => p.repayment },
+  { label: "Remittance", value: (p: FundingProduct) => p.repayment },
   { label: "Min. Credit Score", value: (p: FundingProduct) => p.requirements.creditScore },
   { label: "Min. Monthly Revenue", value: (p: FundingProduct) => p.requirements.monthlyRevenue },
   { label: "Min. Time in Business", value: (p: FundingProduct) => p.requirements.timeInBusiness },
@@ -79,7 +79,7 @@ const tableRows: { label: string; value?: (p: FundingProduct) => string }[] = [
               <span class="text-sm font-semibold text-foreground">{product.timeToFund}</span>
             </div>
             <div>
-              <span class="block text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1">Repayment</span>
+              <span class="block text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1">Remittance</span>
               <span class="text-sm font-semibold text-foreground">{product.repayment}</span>
             </div>
           </div>

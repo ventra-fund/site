@@ -116,7 +116,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "How do points work?",
-        a: [`You set your points on every deal, up to our maximum: ${GATED}. Each point earns you 1% of the funded amount. Your commission is built into the merchant's total cost, and the merchant sees that cost in dollars before signing.`],
+        a: [`You set your points on every deal, up to our maximum: ${GATED}. Each point earns you 1% of the Purchase Price. Your commission is built into the merchant's total cost, and the merchant sees that cost in dollars before signing.`],
       },
       {
         q: "Do I get paid on renewals?",
@@ -130,12 +130,12 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "How does a merchant cash advance work?",
-        a: ["Your merchant gets a lump sum now and repays it as a fixed percentage of daily or weekly deposits until the agreed amount is delivered. Remittances shrink in slow weeks and grow in busy ones."],
+        a: ["Your merchant gets a lump sum now by selling a share of its future receipts. We debit a set daily or weekly amount based on that share, and the merchant can ask for a reconciliation at any time to lower it if sales drop."],
       },
       {
         q: "What are the pros and cons for the merchant?",
         a: ["An advance trades a higher cost for speed and flexibility."],
-        pros: ["Remittances move with sales", "Fast decisions, often within a day", "Credit history matters less than revenue"],
+        pros: ["Reconciliation on request if sales drop", "Fast decisions, often within a day", "Credit history matters less than revenue"],
         cons: ["A higher total cost, in exchange for speed", "Remittances are frequent, typically daily or weekly", "Built for short-term needs"],
       },
     ],

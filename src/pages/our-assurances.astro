@@ -31,11 +31,19 @@ const { renewAtPercent, commissionDays, bonusAtDollars, unsignedProtectionDays }
 const bonusAtFull = `$${bonusAtDollars.toLocaleString("en-US")}`;
 
 /** Bump both, and add a row to `versions`, on every change to the terms. */
-const version = "1.0";
-const effective = { iso: "2026-11-27", label: "November 27, 2026" };
+const version = "1.1";
+// 1.1 takes effect on the day it deploys: set both to the deploy date.
+const effective = { iso: "2026-12-19", label: "December 19, 2026" };
 const updated = effective;
 
-const versions = [{ version, date: effective.label, change: "First published" }];
+const versions = [
+  {
+    version,
+    date: effective.label,
+    change: "Clawback window for early defaults changed to 30 business days; default now refers to an Event of Default under the merchant agreement; point defined as 1% of the Purchase Price. Applies to ISOs who sign on or after this date.",
+  },
+  { version: "1.0", date: "November 27, 2026", change: "First published" },
+];
 
 // From the NY Department of State entity record (domestic LLC, filed 2026-07-27). No address on purpose:
 // the only one on record is the member's home, kept off the site (Nick, 2026-12-04).
@@ -58,7 +66,7 @@ const commitments = [
 const definitions = [
   { term: "Complete submission", text: "An application, signed by the merchant, with the bank statements Ventra requires. You receive a timestamped e-mail receipt, and its time starts protection." },
   { term: "Funding", text: "Any purchase of future receivables by Ventra from a merchant, including renewals, refinances and consolidations." },
-  { term: "Point", text: "1% of the purchase price paid to the merchant (the funded amount)." },
+  { term: "Point", text: "1% of the Purchase Price in the merchant's agreement." },
   { term: "Purchased Amount", text: "The total the merchant agrees to remit under its Ventra merchant agreement." },
 ];
 
@@ -170,7 +178,7 @@ const parts: Part[] = [
               head: ["Event", "Window"],
               rows: [
                 // To confirm: "whichever ends first".
-                ["Merchant defaults on a standard funding", "Within 30 days of funding, or before 20% of the Purchased Amount is collected, whichever ends first"],
+                ["Merchant defaults on a standard funding", "Within 30 business days of funding, or before 20% of the Purchased Amount is collected, whichever ends first"],
                 // Reverse Consolidations (RCs) are coming but not advertised yet (Nick, 2026-12-04).
                 // Restore this row, "four events" above and the RC clause in the FAQ's clawback answer
                 // when they are:
@@ -182,7 +190,7 @@ const parts: Part[] = [
           },
         ],
       },
-      { n: "4.2", title: "What counts as a default", body: ["A default is a default as defined in the merchant's Ventra agreement. A payment adjustment, restructuring, or reconciliation we agree to with the merchant is not a default and does not trigger a clawback."] },
+      { n: "4.2", title: "What counts as a default", body: ["A default means an Event of Default under the merchant's Ventra agreement. A payment adjustment, restructuring, or reconciliation we agree to with the merchant is not a default and does not trigger a clawback."] },
       { n: "4.3", title: "Written notice", body: ["Before recovering anything, we send you written notice that names the deal, the event, the provision relied on, the amount, and the supporting records."] },
       { n: "4.4", title: "10 business days to dispute", body: [`You may dispute the notice within 10 business days. We recover nothing while a timely dispute is open, and we answer it in writing.`] },
       { n: "4.5", title: "How we recover", body: ["We recover only by offset against your future commissions or by a repayment plan you agree to. We never ACH-debit your account, and our ISO agreement contains no debit authorization."] },
@@ -239,7 +247,7 @@ const faqs: Faq[] = [
   { q: "Are deals I send before signing protected?", a: [`Yes, for ${unsignedProtectionDays} days from your complete submission, unless another broker submits the same merchant in that time. Sign our ISO agreement while the ${unsignedProtectionDays} days are running and the merchant stays yours with no time limit, like any other.`] },
   { q: "Will Ventra contact my merchant?", a: ["Never to market to them, and never on our own. Before funding, the only call is the verification call, made in your name. After funding, we contact the merchant only to service and collect that funding."] },
   { q: "Do I get paid on renewals?", a: ["Yes. Every renewal of a merchant you originated is credited to you at the same commission as the first funding, on net new funds, with no time limit."] },
-  { q: "What is the maximum commission?", a: [`Our maximum points: ${GATED}. On top of that, you earn ${volumeBonus}. Each point is 1% of the funded amount, and the exact points are confirmed by e-mail before each deal funds.`] },
+  { q: "What is the maximum commission?", a: [`Our maximum points: ${GATED}. On top of that, you earn ${volumeBonus}. Each point is 1% of the Purchase Price, and the exact points are confirmed by e-mail before each deal funds.`] },
   { q: "Does Ventra publish its buy rates?", a: ["No. Buy rates and pricing are shared privately with each approval."] },
   { q: "Can Ventra lower a commission after confirming it?", a: ["No. A confirmed commission is never reduced, except for a clawback event listed in section 4."] },
   // With RCs (see 4.1): "Only for the four events in section 4.1: an early default inside the stated

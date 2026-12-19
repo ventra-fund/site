@@ -34,7 +34,7 @@ export const industries: Industry[] = [
     ],
     uses: ["Kitchen equipment repair or replacement", "Renovations and patio build-outs", "Inventory ahead of busy seasons", "Payroll through slow months", "Opening a second location"],
     products: ["merchant-cash-advances"],
-    example: "A bistro you work with loses its walk-in in July. An advance replaces it within days, with remittances tied to daily card sales so a slow Tuesday doesn't strain the merchant.",
+    example: "A bistro you work with loses its walk-in in July. An advance replaces it within days, and if sales drop, the merchant can ask for a reconciliation to lower the daily amount.",
   },
   {
     slug: "retail",
@@ -49,7 +49,7 @@ export const industries: Industry[] = [
     ],
     uses: ["Seasonal inventory", "Store remodels and fixtures", "Point-of-sale and e-commerce upgrades", "Marketing campaigns", "New locations"],
     products: ["merchant-cash-advances"],
-    example: "A toy store you work with stocks up in September for the holidays, then repays from the November and December sales that stock produces.",
+    example: "A toy store you work with stocks up in September for the holidays, then remits from the November and December sales that stock produces.",
   },
   {
     slug: "construction",
@@ -65,7 +65,7 @@ export const industries: Industry[] = [
     ],
     uses: ["Materials for new contracts", "Payroll while waiting on invoices", "Equipment purchases and repairs", "Bonding and mobilization costs", "Taking on larger projects"],
     products: ["merchant-cash-advances"],
-    example: "A roofing contractor you work with is waiting 60 days on a commercial job. An advance lets them start the next one now, with remittances that ease off while they wait on the first invoice.",
+    example: "A roofing contractor you work with is waiting 60 days on a commercial job. An advance lets them start the next one now, and if deposits dip while they wait on the first invoice, they can ask for a reconciliation to lower the remittance.",
   },
   {
     slug: "healthcare",

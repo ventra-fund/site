@@ -165,7 +165,7 @@ export const articles: Article[] = [
       { type: "p", text: "The first funding is the hardest deal to close. A merchant who pays well and needs capital again is the easiest. Renewals are where a book of business starts to compound, so here's exactly how they work with us." },
       { type: "h2", text: "When a merchant can renew" },
       { type: "p", text: `A merchant can renew once ${renewAtPercent}% of the current advance has been paid in.` },
-      { type: "p", text: `Paid in means the share of the total repayment already delivered. If a merchant's total repayment is ${dollars(exampleRepayment)}, they reach ${renewAtPercent}% at ${dollars(Math.round((exampleRepayment * renewAtPercent) / 100))} delivered.` },
+      { type: "p", text: `Paid in means the share of the purchased amount already delivered. If a merchant's purchased amount is ${dollars(exampleRepayment)}, they reach ${renewAtPercent}% at ${dollars(Math.round((exampleRepayment * renewAtPercent) / 100))} delivered.` },
       { type: "p", text: "A renewal typically pays off the remaining balance from the new funding, so the merchant still has one position with us." },
       { type: "h2", text: "Renewals are credited to you" },
       { type: "p", text: `Every renewal on a merchant you brought us is credited to you, at the same commission as the first funding. We never contact your merchant on our own, so when it's time to renew, the call comes from you.` },
@@ -191,7 +191,7 @@ export const articles: Article[] = [
     body: [
       { type: "p", text: "Your commission comes from the points you add to a deal. Here's how the pieces fit." },
       { type: "h2", text: "Points" },
-      { type: "p", text: "You set your points on every deal, up to our maximum, which you can see once you <a href=\"/partner\">verify your firm by email</a>. Each point earns you 1% of the funded amount, and it's built into the merchant's total cost." },
+      { type: "p", text: "You set your points on every deal, up to our maximum, which you can see once you <a href=\"/partner\">verify your firm by email</a>. Each point earns you 1% of the Purchase Price, and it's built into the merchant's total cost." },
       { type: "p", text: `Say you add ${examplePoints} points to a ${dollars(exampleFunded)} advance. Your commission is ${dollars((exampleFunded * examplePoints) / 100)}, and the merchant sees the full cost, points included, in dollars before signing.` },
       { type: "h2", text: "When you get paid" },
       { type: "p", text: `Commission runs every ${dayList(commissionDays)} on funded deals. There's no volume minimum to work with us, and you earn ${volumeBonus}.` },
@@ -200,7 +200,7 @@ export const articles: Article[] = [
       { type: "p", text: "Merchants who understand what they're paying come back for a renewal; merchants who feel surprised don't. Walk your merchant through three numbers before they sign:" },
       { type: "list", items: [
         "<strong>The funded amount</strong>, and anything paid off from it, such as an existing balance.",
-        "<strong>The total repayment</strong> in dollars.",
+        "<strong>The purchased amount</strong> in dollars.",
         "<strong>The payment</strong>: how much, how often and roughly for how long.",
       ] },
       { type: "p", text: "Points are part of the merchant's rate, so they're part of that total. Price the deal so it still works for the business: a merchant who can carry the payment is one who renews." },

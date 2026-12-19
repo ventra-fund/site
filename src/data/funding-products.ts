@@ -18,10 +18,10 @@ export const fundingProducts: FundingProduct[] = [
   {
     title: "Merchant Cash Advances",
     category: "Working Capital",
-    description: "Your merchant gets a lump sum and remits a small share of daily deposits. Remittances ease off in slow weeks and pick up when business is busy.",
+    description: "Your merchant gets a lump sum now by selling a share of its future receipts. We debit a set daily or weekly amount based on that share, and the merchant can ask for a reconciliation at any time to lower it if sales drop.",
     bestFor: "Seasonal and high card-volume merchants",
     timeToFund: "As fast as 24 hrs",
-    repayment: "% of daily sales",
+    repayment: "Set daily or weekly amount, adjustable by reconciliation",
     requirements: {
       // The C paper minimums on /guidelines (guidelines.ts).
       creditScore: "500",
@@ -32,10 +32,10 @@ export const fundingProducts: FundingProduct[] = [
   {
     title: "Consolidations",
     category: "Stacked Positions",
-    description: "One new advance that pays off your merchant's open positions. They make a single remittance, usually at a lower combined cost.",
+    description: "One new advance that pays off your merchant's open positions. They make one remittance, usually at a lower combined cost.",
     bestFor: "Merchants carrying two or more open positions",
     timeToFund: "2 – 4 days",
-    repayment: "Single remittance",
+    repayment: "One remittance",
     requirements: {
       creditScore: "500",
       monthlyRevenue: "$15k+",

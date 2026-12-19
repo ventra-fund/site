@@ -17,7 +17,7 @@ import { BadgePercent, CalendarCheck, RefreshCw } from "@lucide/astro";
   <Section>
     <FeatureTiles
       items={[
-        { icon: BadgePercent, title: "Your points", text: `Each point earns you 1% of the funded amount, built into the deal, not taken out of it. Max points: ${GATED}` },
+        { icon: BadgePercent, title: "Your points", text: `Each point earns you 1% of the Purchase Price, built into the deal, not taken out of it. Max points: ${GATED}` },
         { icon: CalendarCheck, title: `Paid ${shortDays(isoProgram.commissionDays)}`, text: `Commission runs every ${dayList(isoProgram.commissionDays)} on funded deals.` },
         { icon: RefreshCw, title: "Paid again on renewals", text: `Merchants can renew at ${isoProgram.renewAtPercent}% paid in, and you earn the same commission as the first funding.` },
       ]}
@@ -26,7 +26,7 @@ import { BadgePercent, CalendarCheck, RefreshCw } from "@lucide/astro";
 
   <Section title="Honest numbers for your merchant" tone="muted">
     <div class="flex max-w-3xl flex-col gap-4 text-lg text-muted-foreground">
-      <p>Every contract states the total repayment amount in dollars, how often the merchant pays and what each payment is, with an estimated APR alongside. Nothing changes at signing, so the quote you give holds up.</p>
+      <p>Every contract shows, on page 1, the total amount the merchant delivers in dollars, how often remittances are debited and how much each one is, and every fee deducted at funding. Nothing changes at signing, so the quote you give holds up.</p>
       <p>No volume minimum to stay on the program, and {volumeBonus}.</p>
     </div>
   </Section>

@@ -8,7 +8,7 @@ import GlareCard from "@/components/GlareCard.astro";
 import DealFlow from "@/components/DealFlow.astro";
 import WeekStrip from "@/components/WeekStrip.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
-import { dayList, isoProgram, shortDays, underwriterAvailability, volumeBonus } from "@/data/iso-program";
+import { dayList, isoProgram, shortDays, volumeBonus } from "@/data/iso-program";
 
 const { commissionDays, underwriterDays, underwriterHours, renewAtPercent, bonusAt, bonusPoints, stips } = isoProgram;
 
@@ -81,7 +81,7 @@ const column = "mx-auto w-[calc(100%-2rem)] max-w-[1000px] md:w-[calc(100%-8rem)
       <GlareCard class={card}>
         <WeekStrip active={underwriterDays} class="pb-10" />
         <h3 class={stat}>{underwriterHours.short}</h3>
-        <p class={note}>Speak with an underwriter live, {underwriterAvailability}.</p>
+        <p class={note}>Reach an underwriter {underwriterHours.open} to {underwriterHours.close} ET, {dayList(underwriterDays)}. We reply the same business day.</p>
       </GlareCard>
       <GlareCard class={card}>
         <div class="pb-10" aria-hidden="true">
