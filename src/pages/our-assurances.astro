@@ -7,11 +7,14 @@
 // a reason with every decline; no volume minimum; the volume bonus. Keep the two in step: a promise made on the home
 // page belongs here too. Counsel reviews the full page before launch.
 //
+// The Schedule doesn't exist as a separate document yet: no ISO agreement has been drafted or signed.
+// This page is the master copy, and the Schedule will be written from version 1.1 word for word
+// (legal review, 2026-12-19).
+//
 // Still open (the text below uses the proposed answer):
 // - 1.3 Contact after funding: kept to servicing, collection and required notices.
 // - 1.5 Another ISO submits the same merchant: open decision in the draft.
 // - 3.4 Payout timing: taken from the earlier Ventra draft, to confirm.
-// - 4.1 Standard-funding clawback window: confirm "whichever ends first".
 import PageShell from "@/components/page/PageShell.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import Section from "@/components/page/Section.astro";
@@ -40,7 +43,7 @@ const versions = [
   {
     version,
     date: effective.label,
-    change: "Clawback window for early defaults changed to 30 business days; default now refers to an Event of Default under the merchant agreement; point defined as 1% of the Purchase Price. Wording only, no change in meaning: “future receivables” is now “future receipts” (Definitions), “Clear Payment” is now “Clear Remittance” (3.4), “payment adjustment” is now “remittance adjustment” (4.2) and “repayment plan” is now “payment plan” (4.5). Applies to ISOs who sign on or after this date.",
+    change: "Clawback window for early defaults changed to 30 business days, and business day defined; default now refers to an Event of Default under the merchant agreement; point defined as 1% of the Purchase Price. Wording only, no change in meaning: “future receivables” is now “future receipts” (Definitions), “Clear Payment” is now “Clear Remittance” (3.4), “payment adjustment” is now “remittance adjustment” (4.2) and “repayment plan” is now “payment plan” (4.5). Applies to ISOs who sign on or after this date.",
   },
   { version: "1.0", date: "November 27, 2026", change: "First published" },
 ];
@@ -66,6 +69,7 @@ const commitments = [
 ];
 
 const definitions = [
+  { term: "Business day", text: "Monday through Friday, except federal banking holidays." },
   { term: "Complete submission", text: "An application, signed by the merchant, with the bank statements Ventra requires. You receive a timestamped e-mail receipt, and its time starts protection." },
   { term: "Funding", text: "Any purchase of future receipts by Ventra from a merchant, including renewals, refinances and consolidations." },
   { term: "Point", text: "1% of the Purchase Price in the merchant's agreement." },
