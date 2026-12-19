@@ -48,7 +48,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "How do I submit deals?",
-        a: [`Send files to your relationship manager or to our submissions inbox, which is on our ISO Contractual Obligations page. You don't have to finish onboarding first, but until you sign our ISO agreement, a merchant you send is yours for ${isoProgram.unsignedProtectionDays} days, or until another broker submits it. Submitting in our partner portal is in progress; until then, your relationship manager handles submissions, status updates and commission questions.`],
+        a: [`Send files to your relationship manager or to our submissions inbox, which is on our ISO Contractual Obligations page. You don't have to finish onboarding first, but until you sign our ISO agreement, a merchant you send is yours for ${isoProgram.unsignedProtectionDays} days, or until another broker submits it. Your relationship manager handles submissions, status updates and commission questions.`],
       },
     ],
   },
