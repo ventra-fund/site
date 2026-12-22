@@ -14,8 +14,6 @@
 // Still open (the text below uses the proposed answer):
 // - 1.3 Contact after funding: kept to servicing, collection and required notices.
 // - 1.5 Another ISO submits the same merchant: open decision in the draft.
-// - 3.4 Payout cutoff: 2pm Eastern for same-day payouts (Nick, 2026-12-22); check it against our bank's
-//   Same Day ACH deadline.
 import PageShell from "@/components/page/PageShell.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import Section from "@/components/page/Section.astro";
@@ -147,8 +145,8 @@ const parts: Part[] = [
       { n: "3.1", title: "Your points", body: [`You choose the points on each funding, on any deal we approve, up to a maximum of ${GATED}, plus the volume bonus in 3.7. Buy rates and pricing are shared privately with each approval, not published here.`] },
       { n: "3.2", title: "Written confirmation before funding", body: ["Before each deal funds, we e-mail you the paper grade, factor rate, and your commission in points and in dollars. That e-mail is your commission record."] },
       { n: "3.3", title: "No retroactive cuts", body: [`A confirmed commission is never reduced, except through a clawback under section 4. Changes to our general commission schedule take effect after 10 days' e-mail notice and apply only to submissions made after that date.`] },
-      // Same-day payouts with a cutoff (Nick, 2026-12-22) replace the earlier draft's Monday and Wednesday
-      // table. The cutoff is in iso-program.ts (payoutCutoff).
+      // Same-day payouts with a 2pm Eastern cutoff (Nick, 2026-12-22) replace the earlier draft's Monday and
+      // Wednesday table. The cutoff is in iso-program.ts (payoutCutoff).
       {
         n: "3.4",
         title: "When commission is paid",
