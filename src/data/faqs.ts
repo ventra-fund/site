@@ -1,7 +1,7 @@
 // FAQ content, grouped by topic, written for ISOs ("your merchant", never the merchant as "you").
 // The FAQ page shows every group; each product page shows its own group (keyed by the product's slug
 // in product-pages.ts). Program terms come from iso-program.ts.
-import { dayList, isoProgram, volumeBonus } from "@/data/iso-program";
+import { isoProgram, payoutCutoffNote, volumeBonus } from "@/data/iso-program";
 import { GATED } from "@/lib/gated";
 import { minimumRequirements } from "@/data/funding-products";
 
@@ -112,7 +112,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "When do I get paid?",
-        a: [`Commission runs every ${dayList(isoProgram.commissionDays)} on funded deals.`],
+        a: [`Commission on a funded deal is paid ${isoProgram.commissionPaid}, by ACH. ${payoutCutoffNote}`],
       },
       {
         q: "How do points work?",

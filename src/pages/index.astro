@@ -8,9 +8,9 @@ import GlareCard from "@/components/GlareCard.astro";
 import DealFlow from "@/components/DealFlow.astro";
 import WeekStrip from "@/components/WeekStrip.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
-import { dayList, isoProgram, shortDays, volumeBonus } from "@/data/iso-program";
+import { dayList, isoProgram, volumeBonus } from "@/data/iso-program";
 
-const { commissionDays, underwriterDays, underwriterHours, renewAtPercent, bonusAt, bonusPoints, stips } = isoProgram;
+const { commissionPaid, payoutDays, underwriterDays, underwriterHours, renewAtPercent, bonusAt, bonusPoints, stips } = isoProgram;
 
 // The hero's tag lines, the same as Main Capital's: the lead shows, the rest unfolds on hover (on touch
 // screens, the whole line shows).
@@ -74,9 +74,9 @@ const column = "mx-auto w-[calc(100%-2rem)] max-w-[1000px] md:w-[calc(100%-8rem)
         <p class={note}>Every decline comes with the reason. If we got something wrong, tell us and we'll take another look.</p>
       </GlareCard>
       <GlareCard class={card}>
-        <WeekStrip active={commissionDays} class="pb-10" />
-        <h3 class={stat}>{shortDays(commissionDays)}</h3>
-        <p class={note}>Commission runs twice a week, every {dayList(commissionDays)}.</p>
+        <WeekStrip active={payoutDays} class="pb-10" />
+        <h3 class={stat}>Same day</h3>
+        <p class={note}>Commission is paid {commissionPaid}, on any business day.</p>
       </GlareCard>
       <GlareCard class={card}>
         <WeekStrip active={underwriterDays} class="pb-10" />

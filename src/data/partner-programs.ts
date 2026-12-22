@@ -1,7 +1,7 @@
 // Partner programs, each with a page at /partners/<slug>. The onboarding form itself lives at /partner.
 // ISO-only: there is no referral program, because a referral partner hands the merchant to us directly,
 // and we don't go direct-to-merchant.
-import { dayList, isoProgram, underwriterAvailability, volumeBonus } from "@/data/iso-program";
+import { isoProgram, underwriterAvailability, volumeBonus } from "@/data/iso-program";
 
 export interface PartnerProgram {
   slug: string;
@@ -28,7 +28,7 @@ export const partnerPrograms: PartnerProgram[] = [
     benefits: [
       { title: "Your merchant stays yours", text: "Funded or declined, we never market to your merchant or contact them on our own. The only call they get is the verification call, made in your name." },
       { title: "Reasons, not silence", text: "Every decline comes with the reason, and you can push back if we got something wrong." },
-      { title: "Commission twice a week", text: `Commission runs every ${dayList(isoProgram.commissionDays)}, and you set your own points on every deal.` },
+      { title: "Same-day commission", text: `Commission is paid ${isoProgram.commissionPaid}, and you set your own points on every deal.` },
       { title: "Renewals credited to you", text: `Merchants can renew at ${isoProgram.renewAtPercent}% paid in, at the same commission as the first funding.` },
       { title: "Live underwriters", text: `Talk to the person underwriting your file, ${underwriterAvailability}.` },
       { title: "No volume minimum", text: `Send one deal a month or fifty, and earn ${volumeBonus}.` },
@@ -37,7 +37,7 @@ export const partnerPrograms: PartnerProgram[] = [
       { title: "Onboard", text: "Fill in the short form. You can send deals right away, and your relationship manager calls you back." },
       { title: "Submit deals", text: `Send the file with ${isoProgram.stips.length} stips, no paperwork first. Automated pre-approval checks come back fast, and you finish onboarding once your first deal is approved.` },
       { title: "Track every step", text: `${isoProgram.dealSteps.join(", ")}: you hear from us at each one.` },
-      { title: "Get paid", text: `Commission runs every ${dayList(isoProgram.commissionDays)} on funded deals, and again on every renewal.` },
+      { title: "Get paid", text: `Commission is paid ${isoProgram.commissionPaid}, on every funded deal and every renewal.` },
     ],
   },
 ];

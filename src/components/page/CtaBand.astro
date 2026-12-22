@@ -4,7 +4,7 @@
 // the headline alone, and `lens` for Main Capital's logo hover on the headline (InvertLens).
 import PillLink from "./PillLink.astro";
 import InvertLens from "@/components/InvertLens.astro";
-import { dayList, isoProgram } from "@/data/iso-program";
+import { isoProgram } from "@/data/iso-program";
 
 interface Link {
   href: string;
@@ -24,7 +24,7 @@ interface Props {
 
 const {
   title = "Ready to send us a deal?",
-  text = `Onboarding is one short form. No volume minimum, and commission runs every ${dayList(isoProgram.commissionDays)}.`,
+  text = `Onboarding is one short form. No volume minimum, and commission is paid ${isoProgram.commissionPaid}.`,
   href = "/partner",
   label = "Onboard now",
   secondary = { href: "/guidelines", label: "View guidelines" },

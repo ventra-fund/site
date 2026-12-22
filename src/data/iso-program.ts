@@ -27,8 +27,15 @@ export interface OnboardingDoc {
 }
 
 export const isoProgram = {
-  /** Days commission runs. */
-  commissionDays: ["Mon", "Wed"] as Day[],
+  /** When commission is paid: by ACH, the same business day it comes due under /our-assurances 3.4
+   * (Nick, 2026-12-22; it used to run every Monday and Wednesday). Reads after "Commission is paid". */
+  commissionPaid: "the same day it comes due",
+  /** Latest time (Eastern) on a business day that commission can come due and still be paid that day; later
+   * is paid the next business day. Leaves margin before the bank's Same Day ACH deadline (Nacha's last is
+   * 4:45pm ET; banks close theirs earlier). /our-assurances 3.4. */
+  payoutCutoff: "2pm",
+  /** Days a commission payout can go out: bank business days. The home page's commission card draws them. */
+  payoutDays: ["Mon", "Tue", "Wed", "Thu", "Fri"] as Day[],
   /** Days an underwriter is on the phone, and the hours (Eastern). */
   underwriterDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as Day[],
   underwriterHours: { open: "9:30am", close: "6pm", short: "9:30–6" },
@@ -87,6 +94,9 @@ export function dayList(days: Day[]): string {
 /** "Mon & Wed": the short form for stat headings. */
 export const shortDays = (days: Day[]) =>
   days.length > 2 ? `${days[0]}–${days[days.length - 1]}` : days.join(" & ");
+
+/** The cutoff, as a sentence to follow one that says commission is paid `commissionPaid`. */
+export const payoutCutoffNote = `If it comes due after ${isoProgram.payoutCutoff} Eastern, or on a weekend or bank holiday, it's paid the next business day.`;
 
 /** "an extra point" (or "2 extra points") */
 export const bonusPointsText = isoProgram.bonusPoints === 1 ? "an extra point" : `${isoProgram.bonusPoints} extra points`;

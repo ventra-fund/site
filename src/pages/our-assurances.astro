@@ -8,13 +8,14 @@
 // page belongs here too. Counsel reviews the full page before launch.
 //
 // The Schedule doesn't exist as a separate document yet: no ISO agreement has been drafted or signed.
-// This page is the master copy, and the Schedule will be written from version 1.1 word for word
+// This page is the master copy, and the Schedule will be written from its latest version word for word
 // (legal review, 2026-12-19).
 //
 // Still open (the text below uses the proposed answer):
 // - 1.3 Contact after funding: kept to servicing, collection and required notices.
 // - 1.5 Another ISO submits the same merchant: open decision in the draft.
-// - 3.4 Payout timing: taken from the earlier Ventra draft, to confirm.
+// - 3.4 Payout cutoff: 2pm Eastern for same-day payouts (Nick, 2026-12-22); check it against our bank's
+//   Same Day ACH deadline.
 import PageShell from "@/components/page/PageShell.astro";
 import PageHero from "@/components/page/PageHero.astro";
 import Section from "@/components/page/Section.astro";
@@ -24,25 +25,30 @@ import CtaBand from "@/components/page/CtaBand.astro";
 import GlareCard from "@/components/GlareCard.astro";
 import ContactReveal from "@/components/ContactReveal.astro";
 import type { Faq } from "@/data/faqs";
-import { bonusPointsText, dayList, isoProgram, volumeBonus } from "@/data/iso-program";
+import { bonusPointsText, isoProgram, volumeBonus } from "@/data/iso-program";
 import { GATED } from "@/lib/gated";
 
 // Every clause and figure is public except the points cap (3.1 and the FAQ), which shows as "Verify
 // firm via email to see" (GATED); its value is in iso-program.ts. The other figures were gated on
 // 2026-12-04 and published again on 2026-12-07 (Nick).
-const { renewAtPercent, commissionDays, bonusAtDollars, unsignedProtectionDays } = isoProgram;
+const { renewAtPercent, payoutCutoff, bonusAtDollars, unsignedProtectionDays } = isoProgram;
 const bonusAtFull = `$${bonusAtDollars.toLocaleString("en-US")}`;
 
 /** Bump both, and add a row to `versions`, on every change to the terms. */
-const version = "1.1";
-// 1.1 takes effect on the day it deploys: set both to the deploy date.
-const effective = { iso: "2026-12-19", label: "December 19, 2026" };
+const version = "1.2";
+// 1.2 takes effect on the day it deploys: set both to the deploy date (New York).
+const effective = { iso: "2026-12-22", label: "December 22, 2026" };
 const updated = effective;
 
 const versions = [
   {
     version,
     date: effective.label,
+    change: "Commission is now paid by ACH the same business day it comes due if that's by 2pm Eastern, and otherwise the next business day; it was paid every Monday and Wednesday (3.4). This only improves your terms, so it applies to every ISO.",
+  },
+  {
+    version: "1.1",
+    date: "December 19, 2026",
     change: "Clawback window for early defaults changed to 30 business days, and business day defined; default now refers to an Event of Default under the merchant agreement; point defined as 1% of the Purchase Price; renewal commission now calculated on the renewal's Purchase Price minus any Ventra balance it pays off (2.2). Wording only, no change in meaning: “future receivables” is now “future receipts” (Definitions), “Clear Payment” is now “Clear Remittance” (3.4), “payment adjustment” is now “remittance adjustment” (4.2) and “repayment plan” is now “payment plan” (4.5). Applies to ISOs who sign on or after this date.",
   },
   { version: "1.0", date: "November 27, 2026", change: "First published" },
@@ -141,22 +147,23 @@ const parts: Part[] = [
       { n: "3.1", title: "Your points", body: [`You choose the points on each funding, on any deal we approve, up to a maximum of ${GATED}, plus the volume bonus in 3.7. Buy rates and pricing are shared privately with each approval, not published here.`] },
       { n: "3.2", title: "Written confirmation before funding", body: ["Before each deal funds, we e-mail you the paper grade, factor rate, and your commission in points and in dollars. That e-mail is your commission record."] },
       { n: "3.3", title: "No retroactive cuts", body: [`A confirmed commission is never reduced, except through a clawback under section 4. Changes to our general commission schedule take effect after 10 days' e-mail notice and apply only to submissions made after that date.`] },
-      // To confirm: taken from the earlier Ventra draft. The table assumes Monday and Wednesday payouts.
+      // Same-day payouts with a cutoff (Nick, 2026-12-22) replace the earlier draft's Monday and Wednesday
+      // table. The cutoff is in iso-program.ts (payoutCutoff).
       {
         n: "3.4",
         title: "When commission is paid",
         body: [
-          `Commission is payable once the merchant makes 3 Clear Remittances (daily remittance) or 1 Clear Remittance (weekly remittance). A Clear Remittance is a scheduled remittance collected in full and not returned, reversed, stopped or rejected. We pay by ACH every ${dayList(commissionDays)}:`,
+          `Commission is payable once the merchant makes 3 Clear Remittances (daily remittance) or 1 Clear Remittance (weekly remittance). A Clear Remittance is a scheduled remittance collected in full and not returned, reversed, stopped or rejected. We pay it by ACH:`,
           {
             table: {
-              head: ["Payout threshold reached by", "Paid on"],
+              head: ["Payout threshold reached", "Paid on"],
               rows: [
-                ["End of business Friday", "The following Monday"],
-                ["End of business Tuesday", "That Wednesday"],
+                [`By ${payoutCutoff} Eastern on a business day`, "That day"],
+                [`After ${payoutCutoff} Eastern, or on a day that isn't a business day`, "The next business day"],
               ],
             },
           },
-          "If a payment day is a bank holiday, we pay the next business day. If the merchant defaults before reaching the threshold, no commission is owed on that funding.",
+          "If the merchant defaults before reaching the threshold, no commission is owed on that funding.",
         ],
       },
       { n: "3.5", title: "Statements", body: [`Each payout comes with a statement listing every commission paid, pending, or under clawback. You have 30 days after a payment to dispute its calculation.`] },
