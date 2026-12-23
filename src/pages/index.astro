@@ -10,7 +10,7 @@ import WeekStrip from "@/components/WeekStrip.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
 import { dayList, isoProgram, volumeBonus } from "@/data/iso-program";
 
-const { commissionPaid, payoutDays, underwriterDays, underwriterHours, renewAtPercent, bonusAt, bonusPoints, stips } = isoProgram;
+const { commissionPaid, payoutBusinessDays, payoutDays, underwriterDays, underwriterHours, renewAtPercent, bonusAt, bonusPoints, stips } = isoProgram;
 
 // The hero's tag lines, the same as Main Capital's: the lead shows, the rest unfolds on hover (on touch
 // screens, the whole line shows).
@@ -55,8 +55,8 @@ const column = "mx-auto w-[calc(100%-2rem)] max-w-[1000px] md:w-[calc(100%-8rem)
     <h2 class="text-4xl font-bold">It's simple,<br />we don't go direct-to-merchant.</h2>
     <div class="mt-8 grid gap-4 md:grid-cols-2">
       <GlareCard class={card}>
-        <h3 class={stat}>Always yours</h3>
-        <p class={note}>Every merchant you submit stays yours, even the ones we decline. We never market to them or contact them on our own.</p>
+        <h3 class={stat}>Stays yours</h3>
+        <p class={note}>Every merchant you submit stays yours while our agreement is in effect, even the ones we decline, with <a href="/our-assurances#clause-1-5" class="font-medium text-foreground underline underline-offset-4">one exception</a>. We never market to them or contact them on our own.</p>
       </GlareCard>
       <GlareCard class={card}>
         <h3 class={stat}>100% ISO</h3>
@@ -75,8 +75,8 @@ const column = "mx-auto w-[calc(100%-2rem)] max-w-[1000px] md:w-[calc(100%-8rem)
       </GlareCard>
       <GlareCard class={card}>
         <WeekStrip active={payoutDays} class="pb-10" />
-        <h3 class={stat}>Same day</h3>
-        <p class={note}>Commission is paid {commissionPaid}, on any business day.</p>
+        <h3 class={stat}>{payoutBusinessDays} business days</h3>
+        <p class={note}>Commission is paid by ACH {commissionPaid}.</p>
       </GlareCard>
       <GlareCard class={card}>
         <WeekStrip active={underwriterDays} class="pb-10" />
@@ -102,7 +102,7 @@ const column = "mx-auto w-[calc(100%-2rem)] max-w-[1000px] md:w-[calc(100%-8rem)
           <div class="h-2 bg-linear-to-r from-muted to-foreground"></div>
           <div class="mt-3 flex justify-between text-sm">
             <span class="text-muted-foreground">$0 to start</span>
-            <span>{bonusAt} funded: +{bonusPoints} {bonusPoints === 1 ? "point" : "points"}</span>
+            <span>Every {bonusAt} funded: +{bonusPoints} {bonusPoints === 1 ? "point" : "points"}</span>
           </div>
         </div>
         <h3 class={stat}>No minimum</h3>

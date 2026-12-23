@@ -6,7 +6,7 @@ import FeatureTiles from "@/components/page/FeatureTiles.astro";
 import DealFlow from "@/components/DealFlow.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
 import PillLink from "@/components/page/PillLink.astro";
-import { isoProgram, underwriterAvailability } from "@/data/iso-program";
+import { isoProgram, payoutTitle, underwriterAvailability } from "@/data/iso-program";
 import { CalendarCheck, MessageSquareText, RefreshCw, Timer } from "@lucide/astro";
 ---
 
@@ -18,7 +18,7 @@ import { CalendarCheck, MessageSquareText, RefreshCw, Timer } from "@lucide/astr
   <Section>
     <div class="flex max-w-3xl flex-col gap-5">
       <h2 class="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">We don't compete with you</h2>
-      <p class="text-lg text-muted-foreground">We have no sales floor and no direct-to-merchant channel. Every merchant you submit stays yours, funded or declined: we never market to them or contact them on our own, and the verification call is made in your name. We don't shop your file to other funders.</p>
+      <p class="text-lg text-muted-foreground">We have no sales floor and no direct-to-merchant channel. Every merchant you submit stays yours while our agreement is in effect, funded or declined, with <a href="/our-assurances#clause-1-5" class="font-medium text-foreground underline underline-offset-4">one exception</a>. We never market to them or contact them on our own, and the verification call is made in your name. We don't shop your file to other funders.</p>
       <PillLink href="/guidelines" variant="outline" class="self-start">Deal guidelines</PillLink>
     </div>
   </Section>
@@ -29,7 +29,7 @@ import { CalendarCheck, MessageSquareText, RefreshCw, Timer } from "@lucide/astr
       items={[
         { icon: MessageSquareText, title: "Every decline explained", text: "The reason comes with the decision. If we got something wrong, push back and we'll take another look." },
         { icon: Timer, title: "Decisions in a day", text: "Automated pre-approval checks on industry and position stack, then a person underwrites the file." },
-        { icon: CalendarCheck, title: "Same-day commission", text: `Commission is paid ${isoProgram.commissionPaid}, and you set your own points on every deal.` },
+        { icon: CalendarCheck, title: payoutTitle, text: `Commission is paid ${isoProgram.commissionPaid}, and you set your own points on every deal.` },
         { icon: RefreshCw, title: "Renewals credited to you", text: `Merchants can renew at ${isoProgram.renewAtPercent}% paid in, at the same commission as the first funding.` },
       ]}
     />

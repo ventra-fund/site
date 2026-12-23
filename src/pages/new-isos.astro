@@ -1,5 +1,6 @@
 ---
-// For ISOs just starting out, kept very simple: sole prop OK, the documents to onboard
+// For ISOs just starting out, kept very simple: a corporation or LLC needed (temporary ISO agreement,
+// 2026-12-22; sole props were OK before), the documents to onboard
 // (isoProgram.onboardingDocs), each drawn with the parts we look at highlighted, and the optional free
 // help, offered by the relationship manager who follows up on the onboarding form.
 import PageShell from "@/components/page/PageShell.astro";
@@ -25,7 +26,7 @@ const heading = "text-2xl font-bold tracking-[-0.02em]";
 
 <PageShell title="New ISOs">
   <PageHero title="New ISOs welcome" cta={{ href: "/partner", label: "Onboard now" }}>
-    <p>Sole prop OK. Onboarding takes {docs.length} documents, and you can send deals before you send them: the paperwork comes when your first deal is approved.</p>
+    <p>You'll need a corporation or LLC to sign our ISO agreement. Onboarding takes {docs.length} documents, and you can send deals before you send them: the paperwork comes when your first deal is approved.</p>
   </PageHero>
 
   <Section>

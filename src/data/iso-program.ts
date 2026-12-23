@@ -4,6 +4,9 @@
 // Not published (Nick, 2026-12-04): the points cap. It's kept here for when verified firms can see it;
 // no public page renders it, and VerifyFirmLink / GATED (src/lib/gated.ts) stand in. The volume bonus
 // and the unsigned-submission protection period were gated too, then published again on 2026-12-07.
+//
+// Since 2026-12-23 these follow the temporary ISO agreement (/our-assurances 1.3), which runs until
+// March 31, 2027 or until an ISO signs the new version.
 
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 export type Day = (typeof DAYS)[number];
@@ -26,14 +29,16 @@ export interface OnboardingDoc {
   shows: string;
 }
 
+/** Business days to pay commission after funding; see `payoutBusinessDays` below. */
+const PAYOUT_BUSINESS_DAYS = 2;
+
 export const isoProgram = {
-  /** When commission is paid: by ACH, the same business day it comes due under /our-assurances 3.4
-   * (Nick, 2026-12-22; it used to run every Monday and Wednesday). Reads after "Commission is paid". */
-  commissionPaid: "the same day it comes due",
-  /** Latest time (Eastern) on a business day that commission can come due and still be paid that day; later
-   * is paid the next business day. Leaves margin before the bank's Same Day ACH deadline (Nacha's last is
-   * 4:45pm ET; banks close theirs earlier). /our-assurances 3.4. */
-  payoutCutoff: "2pm",
+  /** Business days after the merchant receives its funds within which commission is paid by ACH
+   * (/our-assurances 3.4, temporary ISO agreement, 2026-12-22). It replaced same-day payouts with a 2pm
+   * Eastern cutoff, which replaced Monday and Wednesday payouts. */
+  payoutBusinessDays: PAYOUT_BUSINESS_DAYS,
+  /** When commission is paid. Reads after "Commission is paid". */
+  commissionPaid: `within ${PAYOUT_BUSINESS_DAYS} business days of funding`,
   /** Days a commission payout can go out: bank business days. The home page's commission card draws them. */
   payoutDays: ["Mon", "Tue", "Wed", "Thu", "Fri"] as Day[],
   /** Days an underwriter is on the phone, and the hours (Eastern). */
@@ -41,18 +46,25 @@ export const isoProgram = {
   underwriterHours: { open: "9:30am", close: "6pm", short: "9:30–6" },
   /** Share of the balance paid in when a merchant can renew; the renewal is credited to the ISO. */
   renewAtPercent: 40,
-  /** Funded volume, in dollars, that earns the volume bonus. There is no volume minimum. */
+  /** The volume bonus step, in dollars: each time the ISO's funded volume crosses another multiple of it,
+   * the funding that crosses it earns the bonus (/our-assurances 3.7). There is no volume minimum. */
   bonusAtDollars: 100_000,
   /** The same, short, for headings and stats. */
   bonusAt: "$100k",
-  /** The volume bonus: extra points, once, on the funding that takes the ISO's funded volume to
-   * `bonusAtDollars` (/our-assurances 3.7). */
+  /** The volume bonus: extra points on each funding that crosses another `bonusAtDollars`. */
   bonusPoints: 1,
   /** Days a merchant stays protected to an ISO that hasn't signed the ISO agreement yet, ending early
    * if another broker submits the same merchant (/our-assurances 1.7; Nick, 2026-12-04). */
   unsignedProtectionDays: 30,
-  /** Most points an ISO can add to a deal (/our-assurances 3.1). Not published. */
-  maxPoints: 14,
+  /** After an ISO signs: once this many days have passed since its submission, another broker who submits
+   * a merchant the ISO hasn't funded yet gets that funding if we fund it through them (/our-assurances 1.5). */
+  laterBrokerDays: 30,
+  /** The most points any one funding pays, volume bonus included (/our-assurances 3.1 and 3.7). Not
+   * published: GATED stands in for it. */
+  pointsCap: 13,
+  /** The most points an ISO chooses on a deal: one below the cap, so the volume bonus fits under it. Not
+   * published; the site words it as "one point below our cap". */
+  maxPoints: 12,
   /** The statuses an ISO sees a deal move through. */
   dealSteps: ["Received", "Approved", "Contract sent", "Signed", "Funded"],
   /** The file itself, sent with every deal before the stips. */
@@ -60,8 +72,8 @@ export const isoProgram = {
     "Signed application",
     "Last 3 months of business bank statements, plus month-to-date",
   ],
-  /** What an ISO sends us to onboard: documents about the ISO, not a merchant. Sole proprietors are
-   * welcome, no LLC or corporation needed (Nick, 2026-12-03). */
+  /** What an ISO sends us to onboard: documents about the ISO, not a merchant. The ISO must be a
+   * corporation or LLC (temporary ISO agreement, 2026-12-22); sole proprietors were welcome before. */
   onboardingDocs: [
     { name: "W-9", outline: "w9", shows: "Name and tax ID" },
     { name: "Driver's license or passport", outline: "license", shows: "Name and photo" },
@@ -95,14 +107,15 @@ export function dayList(days: Day[]): string {
 export const shortDays = (days: Day[]) =>
   days.length > 2 ? `${days[0]}–${days[days.length - 1]}` : days.join(" & ");
 
-/** The cutoff, as a sentence to follow one that says commission is paid `commissionPaid`. */
-export const payoutCutoffNote = `If it comes due after ${isoProgram.payoutCutoff} Eastern, or on a weekend or bank holiday, it's paid the next business day.`;
+/** "Paid within 2 business days": the payout, as a card title. */
+export const payoutTitle = `Paid within ${isoProgram.payoutBusinessDays} business days`;
 
 /** "an extra point" (or "2 extra points") */
 export const bonusPointsText = isoProgram.bonusPoints === 1 ? "an extra point" : `${isoProgram.bonusPoints} extra points`;
 
-/** "an extra point on the deal that takes you to $100k funded": the volume bonus, for running copy. */
-export const volumeBonus = `${bonusPointsText} on the deal that takes you to ${isoProgram.bonusAt} funded`;
+/** "an extra point on every deal that takes your funded total across another $100k": the volume bonus,
+ * for running copy. */
+export const volumeBonus = `${bonusPointsText} on every deal that takes your funded total across another ${isoProgram.bonusAt}`;
 
 /** "9:30am to 6pm, Monday to Saturday" */
 export const underwriterAvailability = `${isoProgram.underwriterHours.open} to ${isoProgram.underwriterHours.close}, ${dayList(isoProgram.underwriterDays)}`;

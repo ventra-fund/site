@@ -1,7 +1,7 @@
 // FAQ content, grouped by topic, written for ISOs ("your merchant", never the merchant as "you").
 // The FAQ page shows every group; each product page shows its own group (keyed by the product's slug
 // in product-pages.ts). Program terms come from iso-program.ts.
-import { isoProgram, payoutCutoffNote, volumeBonus } from "@/data/iso-program";
+import { isoProgram, volumeBonus } from "@/data/iso-program";
 import { GATED } from "@/lib/gated";
 import { minimumRequirements } from "@/data/funding-products";
 
@@ -31,7 +31,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "What do I need to onboard?",
-        a: ["Sole props are welcome, so you don't need an LLC or a corporation. You can send deals before any paperwork: when your first deal is approved, you finish onboarding by signing our ISO agreement and sending these documents, all about you rather than your merchant:"],
+        a: ["You'll need a corporation or LLC: our ISO agreement is with firms, not sole proprietors. You can send deals before any paperwork: when your first deal is approved, you finish onboarding by signing our ISO agreement and sending these documents, all about you rather than your merchant:"],
         list: isoProgram.onboardingDocs.map((d) => d.name),
       },
       {
@@ -93,7 +93,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "What happens to a merchant you decline?",
-        a: ["They stay yours. A decline doesn't free a merchant up for us: we never market to them or contact them on our own, and when their numbers improve, you're the one who brings them back."],
+        a: [`They stay yours while our agreement is in effect. A decline doesn't free a merchant up for us: we never market to them or contact them on our own, and when their numbers improve, you're the one who brings them back. The one exception: if another broker submits the merchant more than ${isoProgram.laterBrokerDays} days after you and we fund it through them, that funding is theirs.`],
       },
       {
         q: "Do you send my file to other funders?",
@@ -112,11 +112,11 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "When do I get paid?",
-        a: [`Commission on a funded deal is paid ${isoProgram.commissionPaid}, by ACH. ${payoutCutoffNote}`],
+        a: [`Commission on a funded deal is paid by ACH within ${isoProgram.payoutBusinessDays} business days after the merchant receives its funds.`],
       },
       {
         q: "How do points work?",
-        a: [`You set your points on every deal, up to our maximum: ${GATED}. Each point earns you 1% of the Purchase Price. Your commission is built into the merchant's total cost, and the merchant sees that cost in dollars before signing.`],
+        a: [`You set your points on every deal, up to one point below our cap, and the volume bonus can add that last point. Our cap: ${GATED}. Each point earns you 1% of the Purchase Price. Your commission is built into the merchant's total cost, and the merchant sees that cost in dollars before signing.`],
       },
       {
         q: "Do I get paid on renewals?",

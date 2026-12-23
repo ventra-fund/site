@@ -4,21 +4,21 @@ import PageHero from "@/components/page/PageHero.astro";
 import Section from "@/components/page/Section.astro";
 import FeatureTiles from "@/components/page/FeatureTiles.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
-import { isoProgram, volumeBonus } from "@/data/iso-program";
+import { isoProgram, payoutTitle, volumeBonus } from "@/data/iso-program";
 import { GATED } from "@/lib/gated";
 import { BadgePercent, CalendarCheck, RefreshCw } from "@lucide/astro";
 ---
 
 <PageShell title="Commission">
   <PageHero title="Points, commission and when you get paid" cta={{ href: "/partner", label: "Onboard now" }}>
-    <p>You set your points on every deal, commission is paid the same day it comes due, and renewals pay you again. Your merchant sees the full cost in dollars before they sign.</p>
+    <p>You set your points on every deal, commission is paid {isoProgram.commissionPaid}, and renewals pay you again. Your merchant sees the full cost in dollars before they sign.</p>
   </PageHero>
 
   <Section>
     <FeatureTiles
       items={[
         { icon: BadgePercent, title: "Your points", text: `Each point earns you 1% of the Purchase Price, built into the deal, not taken out of it. Max points: ${GATED}` },
-        { icon: CalendarCheck, title: "Paid same day", text: `Commission on a funded deal is paid ${isoProgram.commissionPaid}.` },
+        { icon: CalendarCheck, title: payoutTitle, text: `Commission on a funded deal is paid by ACH ${isoProgram.commissionPaid}.` },
         { icon: RefreshCw, title: "Paid again on renewals", text: `Merchants can renew at ${isoProgram.renewAtPercent}% paid in, and you earn the same commission as the first funding.` },
       ]}
     />

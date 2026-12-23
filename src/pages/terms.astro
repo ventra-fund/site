@@ -12,10 +12,13 @@ import Scale from '@lucide/astro/icons/scale';
 import Lock from '@lucide/astro/icons/lock';
 import Mail from '@lucide/astro/icons/mail';
 import Phone from '@lucide/astro/icons/phone';
+import Building from '@lucide/astro/icons/building';
+import Ban from '@lucide/astro/icons/ban';
 
 // Website terms for the people the site is written for: ISOs and brokers (the site is ISO-only).
-// The ISO relationship itself lives in the signed ISO Sales Agent Agreement and the commitments on
-// /our-assurances; these terms point there and must never contradict them (the agreement controls).
+// The ISO relationship itself lives in the signed ISO agreement (a temporary version until March 31,
+// 2027) and the commitments on /our-assurances, which summarize it; these terms point there and must
+// never contradict them. The agreement controls, except where /our-assurances promises more.
 // "What we ask of you" repeats the ISO's responsibilities from /our-assurances, so keep the two in
 // step. Counsel reviews both before launch. Confidential pricing (section 6) is new here and is not
 // yet in the ISO agreement draft.
@@ -26,7 +29,7 @@ const overview: Overview = {
       title: 'How we work',
       items: [
         { icon: Handshake, label: 'Through ISOs only', detail: 'We fund businesses only through ISOs, never directly.' },
-        { icon: FolderLock, label: 'Your merchants stay yours', detail: "Funded or declined, with no time limit. We never market to them or shop their files." },
+        { icon: FolderLock, label: 'Your merchants stay yours', detail: "Funded or declined, while our ISO agreement is in effect. We never market to them or shop their files." },
         { icon: BriefcaseBusiness, label: 'Business funding', detail: 'For US businesses and business purposes, never for consumers.' },
         { icon: Signature, label: 'Funded once signed', detail: "An approval isn't a commitment until the merchant signs its funding agreement." },
       ],
@@ -34,9 +37,11 @@ const overview: Overview = {
     {
       title: 'What we ask of you',
       items: [
+        { icon: Building, label: 'A corporation or LLC', detail: 'Our ISO agreement is with corporations and LLCs, not sole proprietors.' },
         { icon: ClipboardList, label: 'Accurate files', detail: 'Applications and documents are true, complete and unaltered.' },
         { icon: ShieldCheck, label: "Your merchant's authorization", detail: 'For every submission and every credit check.' },
         { icon: Scale, label: 'The laws that apply to you', detail: 'Broker registration, disclosure, telemarketing, email and privacy laws.' },
+        { icon: Ban, label: 'No other products after funding', detail: "Once we fund a merchant, don't offer it other working capital. Ventra renewals are fine." },
         { icon: Lock, label: 'Pricing stays private', detail: 'Buy rates, factor rates and commission terms we share are for your firm only.' },
       ],
     },
@@ -63,15 +68,15 @@ const sections: LegalSection[] = [
     heading: 'Who we work with',
     body: [
       'Ventra Fund funds businesses only through ISOs. We have no sales floor and do not take applications from business owners directly. If you own a business and found us on your own, please ask your broker to submit your file.',
-      'Nothing on this website is an offer of funding to any business. Program details on the site, such as points, commission days, underwriting hours and renewal terms, are summaries. The ISO agreement you sign, and the written commission confirmation we send before each deal funds, control.',
+      'Nothing on this website is an offer of funding to any business. Program details on the site, such as points, commission timing, underwriting hours and renewal terms, are summaries. The ISO agreement you sign, and the written commission confirmation we send before each deal funds, control, except where our ISO Contractual Obligations page promises you more than your signed agreement: there, we honor that page.',
     ],
   },
   {
     heading: 'Your ISO agreement',
     body: [
-      `Using the website or sending the onboarding form does not make you a Ventra ISO. You become one once we accept your onboarding documents and we both sign our ISO Sales Agent Agreement. You may submit deals before then; when one is approved, you complete onboarding. Until you sign, a merchant you submit is protected to you for ${isoProgram.unsignedProtectionDays} days only, and that ends early if another broker submits the same merchant.`,
+      `Using the website or sending the onboarding form does not make you a Ventra ISO. You become one once we accept your onboarding documents and we both sign our ISO agreement, which is open to corporations and LLCs. You may submit deals before then; when one is approved, you complete onboarding. Until you sign, a merchant you submit is protected to you for ${isoProgram.unsignedProtectionDays} days only, and that ends early if another broker submits the same merchant.`,
       {
-        text: 'Our ISO Sales Agent Agreement incorporates the ISO Contractual Commitments Schedule, which covers merchant protection, renewals, commission, clawbacks and termination. You sign it before your first funded deal. We publish it in full, except the points cap, which shows once you verify your firm. If these Terms and your signed agreement disagree, your agreement controls.',
+        text: 'Our ISO agreement covers merchant protection, renewals, commission, clawbacks and termination. The current version is temporary and runs until March 31, 2027. You sign it before your first funded deal. Our ISO Contractual Obligations page summarizes it, every figure included except the points cap, which shows once you verify your firm. If these Terms and your signed agreement disagree, your agreement controls.',
         link: { label: 'Read our ISO Contractual Obligations', href: '/our-assurances' },
       },
       'You are an independent business. Nothing in these Terms makes you our employee, agent or partner, and you may not present yourself as Ventra Fund.',
@@ -137,7 +142,7 @@ const sections: LegalSection[] = [
 <LegalPage
   title="Terms of Service"
   lede="The terms for using our website and sending us deals."
-  lastUpdated="December 18, 2026"
+  lastUpdated="December 23, 2026"
   sections={sections}
   overview={overview}
 />

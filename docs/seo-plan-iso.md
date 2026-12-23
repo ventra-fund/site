@@ -252,7 +252,7 @@ Serpstat (US Google, top 100) finds 6 keywords and about 600 visits a month, all
 | What | Mint Funding | For Ventra Fund |
 |---|---|---|
 | Titles lead with the category | "Mint Funding — Direct MCA Funder for ISOs \| One-Hour Decisions"; "ISO FAQ — Commissions, Buy Rates & the Box"; "Trucking MCA Files for ISOs" | Same approach as 4.1 |
-| Descriptions carry numbers | Home: "one-hour decisions on clean packages, advances up to $3M, any position under 35% leverage, commissions every Monday. All 50 states." | 1.3: put the public numbers in (500+ credit, $15k+ revenue, same-day commission, renewals at 40%, nationwide including PR) |
+| Descriptions carry numbers | Home: "one-hour decisions on clean packages, advances up to $3M, any position under 35% leverage, commissions every Monday. All 50 states." | 1.3: put the public numbers in (500+ credit, $15k+ revenue, commission within 2 business days of funding, renewals at 40%, nationwide including PR) |
 | One entity line everywhere | "The direct MCA funder for ISOs" in titles, descriptions, schema, footer and About | 3.1. Evidence it works: Tavily's company profile of Mint quotes their home description word for word |
 | Complete head tags | Title, description, canonical, og:title / description / url / site_name and twitter:card on every page | 1.3 |
 | JSON-LD | `FinancialService` on every page (name, alternateName, slogan, description, phone, email, areaServed); `FAQPage` on /faq (12 questions); `BreadcrumbList` on industry pages | 1.7 covers this and more (Organization, WebSite, Article, FinancialProduct) |
