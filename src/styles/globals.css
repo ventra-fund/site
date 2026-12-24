@@ -141,8 +141,8 @@
     opacity: 0.6;
   }
 
-  /* A near-black pill with a faint rim and a shimmer lapping the rim: the header's Dashboard and
-     Syndicate's Sign in (Button variant="glow"). src/lib/glow-pill.ts paints the shimmer each frame
+  /* A near-black pill with a faint rim and a shimmer lapping the rim: Syndicate's Sign in
+     (Button variant="glow"), and the base of GlassButton's glass below. src/lib/glow-pill.ts paints the shimmer each frame
      into --glow-pill-light, a conic gradient laid round the rim (it explains why); here ::after draws
      it crisp in the rim, round the face, and ::before draws it again blurred behind, as the glow past
      the edge, which brightens on hover. Before the script runs, the pill is just dark. */
@@ -184,8 +184,8 @@
     filter: blur(7px);
   }
 
-  /* The home page's Dashboard, over the hero's sky (SiteHeader), in the hero's Onboard now glass
-     instead: GlassButton's face and the shade it casts. The face shows through, so the light is cut to
+  /* GlassButton (the header's Dashboard, the home hero's Onboard now): the same shimmer on a translucent
+     face that casts a soft shade. The face shows through, so the light is cut to
      the rim rather than covered: ::after is masked to the rim, over a brighter glass edge, and the glow
      is ::before through --glow-pill-glow, a soft band along the rim that the script draws to the pill's
      size, rather than blurred. */
@@ -213,5 +213,9 @@
     mask:
       linear-gradient(#000 0 0) padding-box exclude,
       linear-gradient(#000 0 0);
+  }
+  /* The glass away from the hero, on plain white: the sky's colour under the face, so it looks the same. */
+  .glow-pill-sky {
+    background-color: #a9d6ea;
   }
 }

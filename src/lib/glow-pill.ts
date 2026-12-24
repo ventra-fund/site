@@ -1,4 +1,4 @@
-// The shimmer on every .glow-pill (the header's Dashboard, Syndicate's Sign in; styled in globals.css).
+// The shimmer on every .glow-pill (GlassButton, Syndicate's Sign in; styled in globals.css).
 //
 // A light laps the pill's rim, but not at an even pace: it idles near the top, gathers speed, surges
 // round the far side and slows back into the top, stretching out as it speeds up, with a teal light
