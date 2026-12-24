@@ -2,7 +2,7 @@
 //
 // A light laps the pill's rim, but not at an even pace: it idles near the top, gathers speed, surges
 // round the far side and slows back into the top, stretching out as it speeds up, with a teal light
-// pulling ahead of its white core and a faint teal trail behind.
+// pulling ahead of its white core and a faint teal trail behind. The glass pill's light has no white core.
 //
 // Each frame is painted into one custom property on the pill, --glow-pill-light, as a conic gradient.
 // The rim is sampled evenly by length and each sample's colour stop is placed at that point's angle from
@@ -38,19 +38,19 @@ const DENSITY = 14;
 const REACH = 8;
 
 /**
- * The glass pill's glow mask for a w × h pill, as --glow-pill-glow (the black pill ignores it): a soft
+ * The glass pill's glow mask for a w × h pill with corner radius r, as --glow-pill-glow (the black pill ignores it): a soft
  * band along the rim, mostly outside it. The light is a conic gradient, lit from the centre out, so
  * through this it lights the edge where the light is rather than a wedge of the see-through face. An
  * SVG, as a blurred stroke is a soft pill outline at any size.
  */
-function glowMask(w: number, h: number): string {
+function glowMask(w: number, h: number, r: number): string {
   const W = w + 2 * REACH;
   const H = h + 2 * REACH;
   const out = 1.5; // the band's middle, this far outside the rim
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">` +
     `<filter id="b" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="2.5"/></filter>` +
-    `<rect x="${REACH - out}" y="${REACH - out}" width="${w + 2 * out}" height="${h + 2 * out}" rx="${h / 2 + out}"` +
+    `<rect x="${REACH - out}" y="${REACH - out}" width="${w + 2 * out}" height="${h + 2 * out}" rx="${r + out}"` +
     ` fill="none" stroke="#000" stroke-width="5" filter="url(#b)"/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
@@ -87,25 +87,26 @@ const bell = (x: number) => Math.exp(-x * x);
 
 /**
  * The light at `d` button heights from the white core (positive is ahead), added into `out`.
- * `stretch` lengthens everything with speed; `lead` is how far ahead the teal light runs.
+ * `stretch` lengthens everything with speed; `lead` is how far ahead the teal light runs;
+ * `core` is whether to draw the white core.
  */
-function shade(d: number, stretch: number, lead: number, p: Palette, out: number[]) {
+function shade(d: number, stretch: number, lead: number, core: boolean, p: Palette, out: number[]) {
   const add = (k: number, c: RGB) => {
     out[0] += k * c[0];
     out[1] += k * c[1];
     out[2] += k * c[2];
   };
-  add(bell(d / (0.22 * stretch)), p.white); // the hot core
+  if (core) add(bell(d / (0.22 * stretch)), p.white); // the hot core
   add(0.75 * bell(d / (0.6 * stretch)), p.c1); // its cyan fringe
   add(0.8 * bell((d - lead) / (0.75 * stretch)), p.c2); // the teal light ahead
   add(0.3 * bell((d + 1.1 * stretch) / (1.3 * stretch)), p.c3); // the faint trail behind
 }
 
-/** One frame: the light as a conic gradient for a w × h pill, at time t in the lap. */
-function paint(w: number, h: number, t: number, p: Palette): string {
-  const r = h / 2;
-  const straight = Math.max(w - h, 0);
-  const rim = 2 * straight + 2 * Math.PI * r;
+/** One frame: the light as a conic gradient for a w × h pill with corner radius r, at time t in the lap. */
+function paint(w: number, h: number, r: number, t: number, core: boolean, p: Palette): string {
+  const straight = w - 2 * r;
+  const side = h - 2 * r;
+  const rim = 2 * straight + 2 * side + 2 * Math.PI * r;
   const v = speed(t);
   const stretch = 0.65 + 0.35 * v;
   const lead = 0.45 + 0.65 * v;
@@ -114,16 +115,18 @@ function paint(w: number, h: number, t: number, p: Palette): string {
   // A point on the rim, `s` along it clockwise from top centre, as an angle from the centre in degrees
   // (0 at the top, clockwise), which is how conic-gradient places its stops.
   const half = straight / 2;
-  const cap = Math.PI * r;
+  const corner = (Math.PI / 2) * r;
   const angle = (s: number) => {
     let x: number;
     let y: number;
-    let u = s; // what's left after each section of the rim: top right, right end, bottom, left end, top left
-    if (u < half) [x, y] = [u, -r];
-    else if ((u -= half) < cap) [x, y] = [half + r * Math.sin(u / r), -r * Math.cos(u / r)];
-    else if ((u -= cap) < straight) [x, y] = [half - u, r];
-    else if ((u -= straight) < cap) [x, y] = [-half - r * Math.sin(u / r), r * Math.cos(u / r)];
-    else [x, y] = [-half + (u - cap), -r];
+    let u = Math.min(s, rim - s); // the left side mirrors the right
+    // what's left after each section of the right side: top, corner, side, corner, bottom
+    if (u < half) [x, y] = [u, -h / 2];
+    else if ((u -= half) < corner) [x, y] = [half + r * Math.sin(u / r), -side / 2 - r * Math.cos(u / r)];
+    else if ((u -= corner) < side) [x, y] = [w / 2, -side / 2 + u];
+    else if ((u -= side) < corner) [x, y] = [half + r * Math.cos(u / r), side / 2 + r * Math.sin(u / r)];
+    else [x, y] = [half - (u - corner), h / 2];
+    if (s > rim / 2) x = -x;
     return ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
   };
 
@@ -139,7 +142,7 @@ function paint(w: number, h: number, t: number, p: Palette): string {
     const lap = rim / h;
     d -= Math.round(d / lap) * lap; // nearest way round
     c[0] = c[1] = c[2] = 0;
-    shade(d, stretch, lead, p, c);
+    shade(d, stretch, lead, core, p, c);
     const a = Math.min(1, Math.max(c[0], c[1], c[2]) / 255);
     lit.push(a > 0.004);
     // Light as colour + alpha, so it stays transparent where dark and reads as light over the face.
@@ -160,12 +163,14 @@ let palette: Palette | undefined;
 function shimmer(el: HTMLElement) {
   let w = 0;
   let h = 0;
+  let r = 0;
+  const core = !el.classList.contains("glow-pill-glass");
   let visible = false;
   let raf = 0;
 
   const draw = (t: number) => {
     palette ??= readPalette();
-    el.style.setProperty("--glow-pill-light", paint(w, h, t, palette));
+    el.style.setProperty("--glow-pill-light", paint(w, h, r, t, core, palette));
   };
   const frame = (now: number) => {
     draw((now % LAP_MS) / LAP_MS);
@@ -184,7 +189,9 @@ function shimmer(el: HTMLElement) {
   new ResizeObserver(() => {
     w = el.offsetWidth;
     h = el.offsetHeight;
-    if (w > 0 && h > 0) el.style.setProperty("--glow-pill-glow", glowMask(w, h));
+    // rounded-full computes to a huge radius: cap it at the pill's ends, as the browser does
+    r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
+    if (w > 0 && h > 0) el.style.setProperty("--glow-pill-glow", glowMask(w, h, r));
     sync();
   }).observe(el);
   new IntersectionObserver(([entry]) => {
