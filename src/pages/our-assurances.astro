@@ -24,13 +24,13 @@ import { GATED } from "@/lib/gated";
 // firm via email to see" (GATED); its value is pointsCap in iso-program.ts. The ISO's own maximum is one
 // point below it, and is worded that way so the cap can't be worked out from it. The other figures were
 // gated on 2026-12-04 and published again on 2026-12-07 (Nick).
-const { renewAtPercent, payoutBusinessDays, bonusAtDollars, unsignedProtectionDays, laterBrokerDays } = isoProgram;
+const { renewAtPercent, payoutCutoff, bonusAtDollars, unsignedProtectionDays, laterBrokerDays } = isoProgram;
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 const bonusAtFull = usd(bonusAtDollars);
 
 /** Bump both, and add a row to `versions`, on every change to the terms. */
-const version = "1.3";
-// 1.3 takes effect on the day it deploys: set both to the deploy date (New York), never earlier.
+const version = "1.4";
+// 1.4 takes effect on the day it deploys: set both to the deploy date (New York), never earlier.
 const effective = { iso: "2026-12-23", label: "December 23, 2026" };
 const updated = effective;
 
@@ -42,7 +42,12 @@ const versions = [
   {
     version,
     date: effective.label,
-    change: `Rewritten to match our temporary ISO agreement, in effect through ${agreementEnds.label}. Merchant protection lasts while the agreement is in effect, and a merchant you haven't funded yet can go to another broker who submits it more than ${laterBrokerDays} days after you; this replaces broker-of-record letters (1.1, 1.5). 1.6 (broker-of-record changes) is removed, and its number is left unused so other clauses keep theirs. Renewals are credited on merchants first funded through you, and renewal commissions continue after the agreement ends, except after termination for cause (2.1, 5.1). You choose up to one point below our cap, and no funding pays more than the cap (3.1). Commission is paid by ACH within ${payoutBusinessDays} business days of funding; it was paid the same business day it came due (by 2pm Eastern, otherwise the next business day), once the merchant made its first Clear Remittances (3.4). The volume bonus is earned at every ${bonusAtFull} of funded volume, not just the first (3.7). Clawbacks: an early default no longer depends on how much was collected, an early Reverse Consolidation default is added, and any breach of the agreement's non-interference terms replaces the two ISO-fault events (4.1); a clawed-back commission is repaid within 5 days of our written demand, with no dispute window (4.4), and may be recovered by ACH debit (4.5). Ventra may end the agreement for any breach with no cure period, and either party may end it on 30 days' notice (5.2, 5.3). ISOs must be a corporation or LLC and may not offer a funded merchant any other working capital product (7, 8). Florida law governs the agreement. Applies to ISOs who sign on or after this date.`,
+    change: "Commission is now paid by ACH the same business day the merchant receives its funds if that's by 3pm Eastern, and otherwise the next business day; it was paid within 2 business days (3.4). This only improves your terms, so it applies to every ISO.",
+  },
+  {
+    version: "1.3",
+    date: "December 23, 2026",
+    change: `Rewritten to match our temporary ISO agreement, in effect through ${agreementEnds.label}. Merchant protection lasts while the agreement is in effect, and a merchant you haven't funded yet can go to another broker who submits it more than ${laterBrokerDays} days after you; this replaces broker-of-record letters (1.1, 1.5). 1.6 (broker-of-record changes) is removed, and its number is left unused so other clauses keep theirs. Renewals are credited on merchants first funded through you, and renewal commissions continue after the agreement ends, except after termination for cause (2.1, 5.1). You choose up to one point below our cap, and no funding pays more than the cap (3.1). Commission is paid by ACH within 2 business days of funding; it was paid the same business day it came due (by 2pm Eastern, otherwise the next business day), once the merchant made its first Clear Remittances (3.4). The volume bonus is earned at every ${bonusAtFull} of funded volume, not just the first (3.7). Clawbacks: an early default no longer depends on how much was collected, an early Reverse Consolidation default is added, and any breach of the agreement's non-interference terms replaces the two ISO-fault events (4.1); a clawed-back commission is repaid within 5 days of our written demand, with no dispute window (4.4), and may be recovered by ACH debit (4.5). Ventra may end the agreement for any breach with no cure period, and either party may end it on 30 days' notice (5.2, 5.3). ISOs must be a corporation or LLC and may not offer a funded merchant any other working capital product (7, 8). Florida law governs the agreement. Applies to ISOs who sign on or after this date.`,
   },
   {
     version: "1.2",
@@ -160,10 +165,9 @@ const parts: Part[] = [
       { n: "3.1", title: "Your points", body: [`You choose the points on each funding, on any deal we approve, up to one point below our cap of ${GATED}. That leaves room for the volume bonus in 3.7: no funding pays more than the cap. Buy rates and pricing are shared privately with each approval, not published here.`] },
       { n: "3.2", title: "Written confirmation before funding", body: ["Before each deal funds, we e-mail you the paper grade, factor rate, and your commission in points and in dollars. That e-mail is your commission record."] },
       { n: "3.3", title: "No retroactive cuts", body: [`A confirmed commission is never reduced, except through a clawback under section 4. Changes to our general commission schedule take effect after 10 days' e-mail notice and apply only to submissions made after that date.`] },
-      // Temporary ISO agreement (2026-12-22): paid within 2 business days of funding, with no remittance
-      // threshold. Before, commission came due after the merchant's first Clear Remittances. The figure is
-      // payoutBusinessDays in iso-program.ts.
-      { n: "3.4", title: "When commission is paid", body: [`We pay your commission by ACH within ${payoutBusinessDays} business days after the merchant receives its funds.`] },
+      // Same business day, with Actum's cutoff, per Nick (2026-12-23). Temporary ISO agreements signed
+      // before that change say within 2 business days. The cutoff is payoutCutoff in iso-program.ts.
+      { n: "3.4", title: "When commission is paid", body: [`If the merchant receives its funds by ${payoutCutoff} Eastern on a business day, we pay your commission by ACH that same day. Otherwise, we pay it the next business day.`] },
       { n: "3.5", title: "Statements", body: [`Each payout comes with a statement listing every commission paid, pending, or under clawback. You have 30 days after a payment to dispute its calculation.`] },
       { n: "3.6", title: "No volume minimum", body: ["Your agreement has no volume minimum. Sending us fewer deals never reduces your commission or your protection."] },
       {

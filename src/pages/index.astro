@@ -10,7 +10,7 @@ import WeekStrip from "@/components/WeekStrip.astro";
 import CtaBand from "@/components/page/CtaBand.astro";
 import { dayList, isoProgram, volumeBonus } from "@/data/iso-program";
 
-const { commissionPaid, payoutBusinessDays, payoutDays, underwriterDays, underwriterHours, renewAtPercent, bonusAt, bonusPoints, stips } = isoProgram;
+const { commissionPaid, payoutDays, underwriterDays, underwriterHours, renewAtPercent, bonusAt, bonusPoints, stips } = isoProgram;
 
 // The hero's tag lines, the same as Main Capital's: the lead shows, the rest unfolds on hover (on touch
 // screens, the whole line shows).
@@ -75,7 +75,7 @@ const column = "mx-auto w-[calc(100%-2rem)] max-w-[1000px] md:w-[calc(100%-8rem)
       </GlareCard>
       <GlareCard class={card}>
         <WeekStrip active={payoutDays} class="pb-10" />
-        <h3 class={stat}>{payoutBusinessDays} business days</h3>
+        <h3 class={stat}>Same business day</h3>
         <p class={note}>Commission is paid by ACH {commissionPaid}.</p>
       </GlareCard>
       <GlareCard class={card}>

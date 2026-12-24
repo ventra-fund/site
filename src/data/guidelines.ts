@@ -33,7 +33,8 @@ export const sheet: { term: string; gated?: true; values?: string[] }[] = [
   { term: "Monthly revenue", values: ["$50k+", "$25k+", "$15k+"] },
   { term: "Statements", values: everyTier(`Last ${statementMonths} months + MTD`) },
   { term: "Renewals", values: everyTier(`From ${isoProgram.renewAtPercent}% paid in`) },
-  { term: "States", values: ["Not available for businesses with their principal place of business in, or principally directed or managed from, CA, CT, FL, GA, KS, LA, MO, ND, NY, TX, UT, VA or VT, or from any U.S. territory."] },
+  // Per Nick (2026-12-23): only Utah and the U.S. territories other than Puerto Rico are restricted.
+  { term: "States", values: ["Not available for businesses with their principal place of business in, or principally directed or managed from, Utah or any U.S. territory other than Puerto Rico. Puerto Rico OK"] },
   { term: "Banks", values: ["Online-only banks OK, like Mercury, SoFi and Bluevine"] },
   { term: "Bank account", values: ["Business account in the merchant's legal name"] },
   { term: "ITIN-only owners", values: ["OK"] },

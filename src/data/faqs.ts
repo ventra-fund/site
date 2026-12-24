@@ -112,7 +112,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "When do I get paid?",
-        a: [`Commission on a funded deal is paid by ACH within ${isoProgram.payoutBusinessDays} business days after the merchant receives its funds.`],
+        a: [`If the merchant receives its funds by ${isoProgram.payoutCutoff} Eastern on a business day, we pay your commission by ACH that same day. Otherwise, we pay it the next business day.`],
       },
       {
         q: "How do points work?",

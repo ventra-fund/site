@@ -29,16 +29,15 @@ export interface OnboardingDoc {
   shows: string;
 }
 
-/** Business days to pay commission after funding; see `payoutBusinessDays` below. */
-const PAYOUT_BUSINESS_DAYS = 2;
+/** Eastern. Actum's last same-day ACH cutoff: 2:00pm Central through its virtual terminal or API (batch
+ * import closes 20 minutes earlier), per "Actum Processing Cutoff Times v3.0". */
+const PAYOUT_CUTOFF = "3pm";
 
 export const isoProgram = {
-  /** Business days after the merchant receives its funds within which commission is paid by ACH
-   * (/our-assurances 3.4, temporary ISO agreement, 2026-12-22). It replaced same-day payouts with a 2pm
-   * Eastern cutoff, which replaced Monday and Wednesday payouts. */
-  payoutBusinessDays: PAYOUT_BUSINESS_DAYS,
-  /** When commission is paid. Reads after "Commission is paid". */
-  commissionPaid: `within ${PAYOUT_BUSINESS_DAYS} business days of funding`,
+  /** When commission is paid (/our-assurances 3.4; Nick, 2026-12-23). Reads after "Commission is paid". It
+   * replaced "within 2 business days of funding". Past the cutoff, it's paid the next business day. */
+  commissionPaid: `the same business day when the merchant is funded by ${PAYOUT_CUTOFF} ET`,
+  payoutCutoff: PAYOUT_CUTOFF,
   /** Days a commission payout can go out: bank business days. The home page's commission card draws them. */
   payoutDays: ["Mon", "Tue", "Wed", "Thu", "Fri"] as Day[],
   /** Days an underwriter is on the phone, and the hours (Eastern). */
@@ -107,8 +106,8 @@ export function dayList(days: Day[]): string {
 export const shortDays = (days: Day[]) =>
   days.length > 2 ? `${days[0]}–${days[days.length - 1]}` : days.join(" & ");
 
-/** "Paid within 2 business days": the payout, as a card title. */
-export const payoutTitle = `Paid within ${isoProgram.payoutBusinessDays} business days`;
+/** The payout, as a card title. */
+export const payoutTitle = "Paid the same business day";
 
 /** "an extra point" (or "2 extra points") */
 export const bonusPointsText = isoProgram.bonusPoints === 1 ? "an extra point" : `${isoProgram.bonusPoints} extra points`;
