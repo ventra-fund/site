@@ -87,7 +87,7 @@ export const isoProgram = {
     "Driver's license",
     "Voided check",
     "CC statement / AR, on request",
-    "Funding call / bank login",
+    "Funding call / bank login / Plaid",
     "Proof of ownership, on request",
   ],
 };
